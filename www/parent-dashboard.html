@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Parent Portal - NRI Institute of Technology ERP</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom Style System -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<!-- Supabase SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<body>
+
+    <div class="app-wrapper">
+        <!-- ==========================================================================
+             SIDEBAR NAVIGATION
+             ========================================================================== -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <!-- SVG Logo -->
+                <svg width="35" height="35" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="44" stroke="#0d6efd" stroke-width="6"/>
+                    <circle cx="50" cy="50" r="28" stroke="#0dcaf0" stroke-width="4" stroke-dasharray="6 4"/>
+                    <circle cx="50" cy="50" r="12" fill="#0d6efd"/>
+                </svg>
+                <div>
+                    <h6 class="fw-bold mb-0 text-primary">NRI Portal</h6>
+                    <small class="text-secondary" style="font-size: 0.75rem;">Parent Panel</small>
+                </div>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="menu-item active" data-section="parent-dashboard-sec">
+                    <a href="javascript:void(0)"><i class="fas fa-desktop"></i><span>Parent Dashboard</span></a>
+                </li>
+                <li class="menu-item" data-section="child-profile-sec">
+                    <a href="javascript:void(0)"><i class="fas fa-user-graduate"></i><span>Student Profile</span></a>
+                </li>
+                <li class="menu-item" data-section="child-attendance-sec">
+                    <a href="javascript:void(0)"><i class="fas fa-calendar-check"></i><span>Attendance Log</span></a>
+                </li>
+                <li class="menu-item" data-section="child-fee-sec">
+                    <a href="javascript:void(0)"><i class="fas fa-receipt"></i><span>Fee Details</span></a>
+                </li>
+                <li class="menu-item-dropdown">
+                    <a href="javascript:void(0)" onclick="toggleSidebarDropdown(this)">
+                        <i class="fas fa-graduation-cap"></i><span>Marks</span>
+                        <i class="fas fa-chevron-down ms-auto dropdown-chevron"></i>
+                    </a>
+                    <ul class="sidebar-submenu d-none">
+                        <li class="menu-item" data-section="child-mid-marks-sec">
+                            <a href="javascript:void(0)"><i class="fas fa-edit me-2"></i><span>Mid Marks</span></a>
+                        </li>
+                        <li class="menu-item" data-section="child-marks-sec">
+                            <a href="javascript:void(0)"><i class="fas fa-award me-2"></i><span>Semester Results</span></a>
+                        </li>
+                        <li class="menu-item" data-section="child-lab-sec">
+                            <a href="javascript:void(0)"><i class="fas fa-flask me-2"></i><span>Lab Marks</span></a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="menu-item" data-section="staff-contacts-sec">
+                    <a href="javascript:void(0)"><i class="fas fa-address-book"></i><span>Staff Directory</span></a>
+                </li>
+                <li class="menu-item" data-section="ptm-schedule-sec">
+                    <a href="javascript:void(0)"><i class="fas fa-comments"></i><span>PTM Meeting</span></a>
+                </li>
+                <li class="menu-item" data-section="parent-calendar-sec">
+                    <a href="javascript:void(0)"><i class="fas fa-calendar-alt"></i><span>Academic Calendar</span></a>
+                </li>
+                <li class="menu-item" data-section="parent-downloads-sec">
+                    <a href="javascript:void(0)"><i class="fas fa-download"></i><span>Downloads</span></a>
+                </li>
+                <li class="menu-item" data-section="parent-notif-sec">
+                    <a href="javascript:void(0)"><i class="fas fa-bell"></i><span>Notifications</span></a>
+                </li>
+                <li class="menu-item" data-section="parent-settings-sec">
+                    <a href="javascript:void(0)"><i class="fas fa-cog"></i><span>Settings</span></a>
+                </li>
+                <li class="mt-4 border-top border-light pt-2">
+                    <a href="javascript:void(0)" onclick="logout()" class="text-danger"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- ==========================================================================
+             MAIN CONTENT WRAPPER
+             ========================================================================== -->
+        <main class="main-content">
+            
+            <!-- TOP NAVBAR -->
+            <header class="top-header">
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Hamburger menu toggle is removed from top and placed in the bottom navigation on mobile -->
+                    <!-- Read-Only Tag -->
+                    <span class="read-only-badge">
+                        <i class="fas fa-eye"></i> Parent Access (Read Only)
+                    </span>
+                    <span class="db-status-badge" id="db-status-indicator">
+                        <span class="db-status-dot"></span>
+                        <span class="db-status-text">Connecting...</span>
+                    </span>
+                </div>
+
+                <div class="header-actions">
+                    <!-- Dark/Light Theme Toggle -->
+                    <button class="btn-icon theme-toggle-btn" title="Toggle Theme">
+                        <i class="fas fa-moon"></i>
+                    </button>
+
+                    <!-- User Profile Dropdown -->
+                    <div class="dropdown">
+                        <div class="user-profile-dropdown" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="" alt="User" id="headerUserAvatar" class="user-avatar">
+                            <span class="fw-semibold text-secondary d-none d-lg-inline" id="headerUserName">Parent of Rahul Sharma</span>
+                            <i class="fas fa-chevron-down text-muted small"></i>
+                        </div>
+                        <ul class="dropdown-menu dropdown-menu-end glass-panel p-2 mt-2" aria-labelledby="profileDropdown">
+                            <li><a class="dropdown-item text-danger rounded" href="javascript:void(0)" onclick="logout()"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ==========================================================================
+                 DASHBOARD SECTIONS
+                 ========================================================================== -->
+            <div id="content-container">
+
+                <!-- 1. DASHBOARD OVERVIEW -->
+                <section id="parent-dashboard-sec" class="dashboard-section active-section">
+                    <div class="row g-4 mb-4">
+                        <!-- Stat 1: Student Attendance -->
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <div class="glass-panel stat-card grad-card-blue h-100">
+                                <i class="fas fa-user-check card-icon"></i>
+                                <span class="text-white-50 small fw-bold">Student Attendance</span>
+                                <h2 class="fw-bold mt-2 mb-1" id="stat-pt-attendance">--</h2>
+                                <small class="text-white-50"><i class="fas fa-info-circle me-1"></i>Current Semester</small>
+                            </div>
+                        </div>
+                        <!-- Stat 2: Fee Due -->
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <div class="glass-panel stat-card grad-card-rose h-100">
+                                <i class="fas fa-wallet card-icon"></i>
+                                <span class="text-white-50 small fw-bold">Outstanding Fee Due</span>
+                                <h2 class="fw-bold mt-2 mb-1" id="stat-pt-fee">--</h2>
+                                <small class="text-white-50"><i class="fas fa-calendar-alt me-1"></i>Due Date: --</small>
+                            </div>
+                        </div>
+                        <!-- Stat 3: Semester Result -->
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <div class="glass-panel stat-card grad-card-purple h-100">
+                                <i class="fas fa-award card-icon"></i>
+                                <span class="text-white-50 small fw-bold">Semester GPA (Last Sem)</span>
+                                <h2 class="fw-bold mt-2 mb-1" id="stat-pt-gpa">--</h2>
+                                <small class="text-white-50" id="stat-pt-cgpa">CGPA Aggregate: --</small>
+                            </div>
+                        </div>
+                        <!-- Stat 4: Lab Marks Summary -->
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <div class="glass-panel stat-card grad-card-cyan h-100">
+                                <i class="fas fa-microscope card-icon"></i>
+                                <span class="text-white-50 small fw-bold">Lab Marks (Avg)</span>
+                                <h2 class="fw-bold mt-2 mb-1" id="stat-pt-lab">--</h2>
+                                <small class="text-white-50"><i class="fas fa-check-circle me-1"></i>All Labs Passed</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <!-- Meeting and details -->
+                        <div class="col-12 col-lg-7">
+                            <!-- Parent Meeting Card -->
+                            <div class="glass-panel p-4 mb-4 grad-card-blue" style="background: linear-gradient(135deg, #1e3a8a 0%, #0d6efd 100%); color:#ffffff;">
+                                <h5 class="fw-bold mb-3"><i class="fas fa-handshake me-2"></i>Upcoming Parents Meeting (PTM)</h5>
+                                <div class="row g-3">
+                                    <div class="col-sm-4">
+                                        <small class="text-white-50 d-block">Scheduled Date</small>
+                                        <strong id="ptm-date">--</strong>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <small class="text-white-50 d-block">Timings</small>
+                                        <strong id="ptm-time">--</strong>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <small class="text-white-50 d-block">Meeting Location</small>
+                                        <strong id="ptm-location" class="small">--</strong>
+                                    </div>
+                                </div>
+                                <hr class="border-white-50 my-3">
+                                <p class="mb-0 small text-white-50">
+                                    <i class="fas fa-exclamation-circle me-1"></i> Attendance is mandatory for all guardians. Student progress reports will be shared.
+                                </p>
+                            </div>
+
+                            <!-- Notifications -->
+                            <div class="glass-panel p-4">
+                                <h5 class="fw-bold mb-4 text-primary"><i class="fas fa-bullhorn me-2"></i>Circulars for Parents</h5>
+                                <div id="parent-notif-accordion">
+                                    <!-- Dynamic content -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Student summary widget -->
+                        <div class="col-12 col-lg-5">
+                            <div class="glass-panel p-4 h-100">
+                                <h5 class="fw-bold mb-4 text-primary"><i class="fas fa-user-graduate me-2"></i>Student Progress Overview</h5>
+                                <div class="text-center mb-4">
+                                    <img src="" id="child-img" alt="Child" class="user-avatar" style="width: 100px; height: 100px; border: 3px solid var(--primary-color);">
+                                    <h6 class="fw-bold mt-2 mb-1" id="child-name">--</h6>
+                                    <code class="text-secondary" id="child-roll">--</code>
+                                </div>
+                                <div class="list-group list-group-flush bg-transparent">
+                                    <div class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                                        <span class="text-secondary small">Department</span>
+                                        <span class="fw-semibold small">AIML</span>
+                                    </div>
+                                    <div class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                                        <span class="text-secondary small">Current Semester</span>
+                                        <span class="fw-semibold small" id="child-sem">--</span>
+                                    </div>
+                                    <div class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                                        <span class="text-secondary small">Section</span>
+                                        <span class="fw-semibold small" id="child-sec">--</span>
+                                    </div>
+                                    <div class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                                        <span class="text-secondary small">Fee Dues Pending</span>
+                                        <span class="fw-semibold small text-danger" id="child-fee-pending">--</span>
+                                    </div>
+                                    <div class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                                        <span class="text-secondary small">HOD Contact</span>
+                                        <span class="fw-semibold small">+91 94401 23456</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. STUDENT PROFILE (READ ONLY) -->
+                <section id="child-profile-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 p-md-5 mb-4">
+                        <h4 class="fw-bold text-primary mb-4 border-bottom pb-3"><i class="fas fa-id-card me-2"></i>Ward Profile Ledger</h4>
+                        <div class="row g-4">
+                            <div class="col-md-4 text-center">
+                                <img src="" id="parent-child-avatar" alt="Avatar" class="profile-img-large mb-3" style="width: 150px; height:150px;">
+                                <h5 class="fw-bold mb-1" id="parent-child-name">--</h5>
+                                <code id="parent-child-roll">--</code>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="row g-3">
+                                    <div class="col-6"><small class="text-muted d-block">Father Name</small><strong id="pt-father">--</strong></div>
+                                    <div class="col-6"><small class="text-muted d-block">Mother Name</small><strong id="pt-mother">--</strong></div>
+                                    <div class="col-6"><small class="text-muted d-block">Branch</small><strong id="pt-branch">--</strong></div>
+                                    <div class="col-6"><small class="text-muted d-block">Section</small><strong id="pt-section">--</strong></div>
+                                    <div class="col-6"><small class="text-muted d-block">Semester</small><strong id="pt-sem">--</strong></div>
+                                    <div class="col-6"><small class="text-muted d-block">Date of Birth</small><strong id="pt-dob">--</strong></div>
+                                    <div class="col-6"><small class="text-muted d-block">Mobile Number</small><strong id="pt-mobile">--</strong></div>
+                                    <div class="col-6"><small class="text-muted d-block">Email</small><strong id="pt-email" class="text-truncate">--</strong></div>
+                                    <div class="col-12"><small class="text-muted d-block">Address</small><strong id="pt-addr">--</strong></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. ATTENDANCE LOG -->
+                <section id="child-attendance-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-3"><i class="fas fa-user-check me-2"></i>Daily Class Attendance Log</h4>
+                        <div id="parent-attendance-mobile-list" class="d-md-none">
+                            <!-- Dynamic mobile cards -->
+                        </div>
+                        <div class="table-responsive d-none d-md-block">
+                            <table class="table table-hover table-custom align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Total Working Days</th>
+                                        <th>Total Days Present</th>
+                                        <th>Total Days Absent</th>
+                                        <th>Attendance Percentage</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="parent-attendance-table">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. FEE DETAILS -->
+                <section id="child-fee-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-4 border-bottom pb-2"><i class="fas fa-wallet me-2"></i>Financial & Fee Transactions</h4>
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-3 col-6">
+                                <div class="p-3 border rounded text-center" style="background:rgba(59,130,246,0.05)">
+                                    <small class="text-muted">Total Fee</small>
+                                    <h4 class="fw-bold text-primary mt-1" id="pt-fee-total">--</h4>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <div class="p-3 border rounded text-center" style="background:rgba(239,68,68,0.05)">
+                                    <small class="text-muted">Dues Pending</small>
+                                    <h4 class="fw-bold text-danger mt-1" id="pt-fee-due">--</h4>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <div class="p-3 border rounded text-center" style="background:rgba(16,185,129,0.05)">
+                                    <small class="text-muted">Total Paid</small>
+                                    <h4 class="fw-bold text-success mt-1" id="pt-fee-paid">--</h4>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <div class="p-3 border rounded text-center" style="background:rgba(245,158,11,0.05)">
+                                    <small class="text-muted">Next Due Date</small>
+                                    <h4 class="fw-bold text-warning mt-1" id="pt-fee-duedate" style="font-size: 1.15rem; white-space: nowrap;">--</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4.5 MID MARKS Assessment -->
+                <section id="child-mid-marks-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-3"><i class="fas fa-edit me-2"></i>Midterm Assessment Ledger</h4>
+                        <div id="parent-mid-marks-mobile-list" class="d-md-none">
+                            <!-- Dynamic mobile cards -->
+                        </div>
+                        <div class="table-responsive d-none d-md-block">
+                            <table class="table table-hover table-custom align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Subject</th>
+                                        <th class="text-center">Mid Exam 1</th>
+                                        <th class="text-center">Mid Exam 2</th>
+                                        <th class="text-center">Assignment</th>
+                                        <th class="text-center">Total (Max 30)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="parent-mid-marks-table">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. SEMESTER RESULTS -->
+                <section id="child-marks-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-3"><i class="fas fa-graduation-cap me-2"></i>Semester Academic Record Ledger</h4>
+                        <div id="parent-marks-mobile-list" class="d-md-none">
+                            <!-- Dynamic mobile cards -->
+                        </div>
+                        <div class="table-responsive d-none d-md-block">
+                            <table class="table table-hover table-custom align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Semester</th>
+                                        <th class="text-center">Calculated SGPA</th>
+                                        <th class="text-center">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="parent-marks-table">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. LAB MARKS -->
+                <section id="child-lab-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-3"><i class="fas fa-flask me-2"></i>Laboratory External & Internal Ratings</h4>
+                        <div id="parent-lab-mobile-list" class="d-md-none">
+                            <!-- Dynamic mobile cards -->
+                        </div>
+                        <div class="table-responsive d-none d-md-block">
+                            <table class="table table-hover table-custom align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Lab Name</th>
+                                        <th class="text-center">Lab Internal Marks (25)</th>
+                                        <th class="text-center">Lab External Marks (50)</th>
+                                        <th class="text-center">Total Marks (75)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="parent-lab-table">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 7. STAFF DIRECTORY -->
+                <section id="staff-contacts-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-4"><i class="fas fa-address-book me-2"></i>Department Faculty Directory</h4>
+                        <p class="text-secondary small mb-4">Faculty advisors handling courses for the candidate's section.</p>
+                        <div class="d-md-none" id="staff-contacts-mobile-list">
+                            <!-- Faculty Card 1 -->
+                            <div class="glass-panel p-3 mb-3 border">
+                                <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-2">
+                                    <span class="fw-bold text-primary">Dr. Amit Varma</span>
+                                    <span class="badge bg-primary-subtle text-primary">HOD</span>
+                                </div>
+                                <div class="mb-2">
+                                    <small class="text-secondary d-block">Subject</small>
+                                    <span class="fw-semibold">Deep Learning & Lab</span>
+                                </div>
+                                <div class="row g-2 small">
+                                    <div class="col-6">
+                                        <div class="text-muted">Mobile</div>
+                                        <a href="tel:+919440123456" class="text-decoration-none fw-semibold"><i class="fas fa-phone-alt me-1"></i>+91 94401 23456</a>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="text-muted">Email</div>
+                                        <a href="mailto:amit.varma@nriit.edu.in" class="text-decoration-none fw-semibold text-truncate d-block"><i class="fas fa-envelope me-1"></i>amit.varma@nriit.edu.in</a>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Faculty Card 2 -->
+                            <div class="glass-panel p-3 mb-3 border">
+                                <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-2">
+                                    <span class="fw-bold text-primary">Mrs. K. Srilatha</span>
+                                    <span class="badge bg-info-subtle text-info">Faculty</span>
+                                </div>
+                                <div class="mb-2">
+                                    <small class="text-secondary d-block">Subject</small>
+                                    <span class="fw-semibold">Natural Language Processing</span>
+                                </div>
+                                <div class="row g-2 small">
+                                    <div class="col-6">
+                                        <div class="text-muted">Mobile</div>
+                                        <a href="tel:+919845109874" class="text-decoration-none fw-semibold"><i class="fas fa-phone-alt me-1"></i>+91 98451 09874</a>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="text-muted">Email</div>
+                                        <a href="mailto:srilatha.k@nriit.edu.in" class="text-decoration-none fw-semibold text-truncate d-block"><i class="fas fa-envelope me-1"></i>srilatha.k@nriit.edu.in</a>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Faculty Card 3 -->
+                            <div class="glass-panel p-3 mb-3 border">
+                                <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-2">
+                                    <span class="fw-bold text-primary">Mr. V. Mahesh</span>
+                                    <span class="badge bg-info-subtle text-info">Faculty</span>
+                                </div>
+                                <div class="mb-2">
+                                    <small class="text-secondary d-block">Subject</small>
+                                    <span class="fw-semibold">Reinforcement Learning</span>
+                                </div>
+                                <div class="row g-2 small">
+                                    <div class="col-6">
+                                        <div class="text-muted">Mobile</div>
+                                        <a href="tel:+918897412345" class="text-decoration-none fw-semibold"><i class="fas fa-phone-alt me-1"></i>+91 88974 12345</a>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="text-muted">Email</div>
+                                        <a href="mailto:mahesh.v@nriit.edu.in" class="text-decoration-none fw-semibold text-truncate d-block"><i class="fas fa-envelope me-1"></i>mahesh.v@nriit.edu.in</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-responsive d-none d-md-block">
+                            <table class="table table-hover table-custom align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Faculty Name</th>
+                                        <th>Subject</th>
+                                        <th>Mobile Number</th>
+                                        <th>Email Address</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Dr. Amit Varma</strong></td>
+                                        <td>Deep Learning & Lab HOD</td>
+                                        <td>+91 94401 23456</td>
+                                        <td><a href="mailto:amit.varma@nriit.edu.in" class="text-decoration-none">amit.varma@nriit.edu.in</a></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Mrs. K. Srilatha</strong></td>
+                                        <td>Natural Language Processing</td>
+                                        <td>+91 98451 09874</td>
+                                        <td><a href="mailto:srilatha.k@nriit.edu.in" class="text-decoration-none">srilatha.k@nriit.edu.in</a></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Mr. V. Mahesh</strong></td>
+                                        <td>Reinforcement Learning</td>
+                                        <td>+91 88974 12345</td>
+                                        <td><a href="mailto:mahesh.v@nriit.edu.in" class="text-decoration-none">mahesh.v@nriit.edu.in</a></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 8. PTM MEETINGS -->
+                <section id="ptm-schedule-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-3"><i class="fas fa-comments me-2"></i>Parent-Teacher Association Conferences</h4>
+                        <div class="p-4 border rounded bg-light-50">
+                            <h5 class="fw-bold text-danger mb-3"><i class="fas fa-info-circle me-1"></i>Next Scheduled Conference</h5>
+                            <ul class="list-unstyled mb-0">
+                                <li class="mb-2"><strong>PTM Date:</strong> <span id="ptm-full-date">--</span></li>
+                                <li class="mb-2"><strong>Time Duration:</strong> <span id="ptm-full-time">--</span></li>
+                                <li class="mb-2"><strong>Location & Hall:</strong> <span id="ptm-full-loc">--</span></li>
+                                <li class="mb-2"><strong>Host Department:</strong> AIML Core Faculty</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 9. CALENDAR -->
+                <section id="parent-calendar-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-4"><i class="fas fa-calendar-alt me-2"></i>Academic Calendar (Parent Reference)</h4>
+                        <div class="timeline" id="parent-calendar-timeline">
+                            <!-- Dynamic -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 10. DOWNLOADS -->
+                <section id="parent-downloads-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-3"><i class="fas fa-download me-2"></i>Ward Reports & Grade Sheets</h4>
+                        <p class="text-secondary small mb-4">Download official academic performance ledgers for your ward to your device.</p>
+                        
+                        <div class="d-flex flex-column gap-3">
+                            <button class="btn btn-outline-primary py-3 d-flex align-items-center justify-content-between px-4 w-100" onclick="downloadMidMarksReport()">
+                                <span><i class="fas fa-edit me-3 text-primary"></i>Download Midterm Assessment Marks Report</span>
+                                <i class="fas fa-file-download text-muted"></i>
+                            </button>
+                            <button class="btn btn-outline-primary py-3 d-flex align-items-center justify-content-between px-4 w-100" onclick="downloadSemMarksReport()">
+                                <span><i class="fas fa-award me-3 text-primary"></i>Download Semester Results Grade Sheets</span>
+                                <i class="fas fa-file-download text-muted"></i>
+                            </button>
+                            <button class="btn btn-outline-primary py-3 d-flex align-items-center justify-content-between px-4 w-100" onclick="showToast('Progress report generation is locked until internal marks verification.', 'warning')">
+                                <span><i class="fas fa-file-pdf me-3 text-primary"></i>Download Ward Sem-V Final Grade sheet</span>
+                                <i class="fas fa-lock text-muted"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 11. NOTIFICATIONS -->
+                <section id="parent-notif-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-4"><i class="fas fa-bell me-2"></i>Full Announcement Logs</h4>
+                        <div id="parent-full-notifications">
+                            <!-- Dynamic -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 12. SETTINGS -->
+                <section id="parent-settings-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-4"><i class="fas fa-cog me-2"></i>Account Configuration</h4>
+                        <div class="row g-4">
+                            <!-- Change Password Card -->
+                            <div class="col-md-12">
+                                <div class="p-4 border rounded h-100">
+                                    <h5 class="fw-bold mb-3"><i class="fas fa-key text-danger me-2"></i>Change Portal Password</h5>
+                                    <form id="changePasswordForm" onsubmit="handleChangePassword(event)">
+                                        <!-- Hidden username field for Chrome Password Manager -->
+                                        <input type="text" id="pwdUsername" name="username" style="display: none;" autocomplete="username">
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-semibold text-secondary">New Password</label>
+                                            <input type="password" id="newPassword" class="form-control" placeholder="Enter new password" required autocomplete="new-password">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-semibold text-secondary">Confirm New Password</label>
+                                            <input type="password" id="confirmPassword" class="form-control" placeholder="Re-type new password" required autocomplete="new-password">
+                                        </div>
+                                        <button type="submit" class="btn btn-danger w-100 py-2">
+                                            <i class="fas fa-save me-1"></i> Update Password
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- Footer -->
+            <footer>
+                <p class="mb-0">© 2026 NRI Institute of Technology | AIML Department Parent Gateway</p>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Common Core Logic -->
+    <script src="script.js?v=16"></script>
+    <script>
+        // Parent Access check
+        const session = checkAccess("parent");
+
+        document.addEventListener("DOMContentLoaded", () => {
+            if (!session) return;
+            initTheme();
+            initNavigation();
+            
+            // Tab Toggler for Parent Navigation
+            const menuItems = document.querySelectorAll(".sidebar-menu li[data-section]");
+            const sections = document.querySelectorAll(".dashboard-section");
+
+            menuItems.forEach(item => {
+                item.addEventListener("click", () => {
+                    menuItems.forEach(mi => mi.classList.remove("active"));
+                    item.classList.add("active");
+
+                    const targetSecId = item.getAttribute("data-section");
+                    sections.forEach(sec => {
+                        sec.classList.add("d-none");
+                        sec.classList.remove("active-section");
+                    });
+                    
+                    const activeSec = document.getElementById(targetSecId);
+                    if (activeSec) {
+                        activeSec.classList.remove("d-none");
+                        activeSec.classList.add("active-section");
+                    }
+
+                    // Auto-close sidebar on mobile after selection
+                    const sidebar = document.getElementById("sidebar");
+                    if (sidebar) {
+                        sidebar.classList.remove("active");
+                    }
+
+                    // Synchronize bottom nav active state
+                    const bottomNavs = document.querySelectorAll('.bottom-nav-item');
+                    bottomNavs.forEach(nav => {
+                        const onclickAttr = nav.getAttribute('onclick') || '';
+                        if (onclickAttr.includes(targetSecId)) {
+                            bottomNavs.forEach(n => n.classList.remove('active'));
+                            nav.classList.add('active');
+                        }
+                    });
+                });
+            });
+
+            const usernameInput = document.getElementById("pwdUsername");
+
+            // Theme Toggle Button listener
+            const themeBtn = document.querySelector(".theme-toggle-btn");
+            if (themeBtn) {
+                themeBtn.addEventListener("click", toggleTheme);
+            }
+
+            // Highlight active theme color button in settings
+            updateThemeSelectorActive(localStorage.getItem("NRI_PORTAL_SCHEME") || session.role);
+
+            // Render Child stats and data
+            renderParentDashboard();
+        });
+
+        // Change Password Handler
+        async function handleChangePassword(event) {
+            event.preventDefault();
+            const newPwd = document.getElementById("newPassword").value;
+            const confirmPwd = document.getElementById("confirmPassword").value;
+            
+            if (newPwd !== confirmPwd) {
+                showToast("Passwords do not match!", "error");
+                return;
+            }
+            if (newPwd.length < 6) {
+                showToast("Password must be at least 6 characters long.", "warning");
+                return;
+            }
+
+            const success = await db_updatePassword("parent", session.id, newPwd);
+            if (success) {
+                showToast("Password updated successfully! Saved to your device.", "success");
+                document.getElementById("newPassword").value = "";
+                document.getElementById("confirmPassword").value = "";
+            } else {
+                showToast("Failed to update password. Try again.", "error");
+            }
+        }
+
+        async function renderParentDashboard() {
+            const parent = await db_getParent(session.id);
+            const stud = await db_getStudent(parent.rollNumber);
+            const calendar = await db_getCalendar();
+            const notifications = await db_getNotifications();
+            if (!parent || !stud) return;
+
+            // 1. Dashboard summary stats cards
+            document.getElementById("stat-pt-attendance").textContent = stud.attendance + "%";
+            document.getElementById("stat-pt-fee").textContent = "₹" + stud.feeDue.toLocaleString();
+            document.getElementById("stat-pt-gpa").textContent = stud.semesterResults[stud.semesterResults.length - 1].sgpa.toFixed(2);
+            document.getElementById("stat-pt-cgpa").textContent = "CGPA Aggregate: " + stud.cgpa.toFixed(2);
+            
+            // Lab marks average calculate
+            let avgLab = 0;
+            if (stud.labMarks.length > 0) {
+                let sum = stud.labMarks.reduce((acc, m) => acc + m.total, 0);
+                avgLab = sum / stud.labMarks.length;
+            }
+            document.getElementById("stat-pt-lab").textContent = avgLab.toFixed(1) + " / 75";
+
+            // PTM details
+            document.getElementById("ptm-date").textContent = parent.ptmSchedule.date;
+            document.getElementById("ptm-time").textContent = parent.ptmSchedule.time;
+            document.getElementById("ptm-location").textContent = parent.ptmSchedule.location;
+            
+            // PTM Full Schedule Section
+            document.getElementById("ptm-full-date").textContent = parent.ptmSchedule.date;
+            document.getElementById("ptm-full-time").textContent = parent.ptmSchedule.time;
+            document.getElementById("ptm-full-loc").textContent = parent.ptmSchedule.location;
+
+            // Student Overview card (sidebar widget)
+            document.getElementById("child-img").src = stud.photo;
+            document.getElementById("child-name").textContent = stud.name;
+            document.getElementById("child-roll").textContent = stud.rollNumber;
+            document.getElementById("child-sem").textContent = getFriendlySemester(stud.semester);
+            document.getElementById("child-sec").textContent = stud.section;
+            document.getElementById("child-fee-pending").textContent = stud.feeDue > 0 ? "₹" + stud.feeDue.toLocaleString() : "Nil (Fully Cleared)";
+
+            // 2. Full student profile data (tab)
+            document.getElementById("parent-child-avatar").src = stud.photo;
+            document.getElementById("parent-child-name").textContent = stud.name;
+            document.getElementById("parent-child-roll").textContent = stud.rollNumber;
+            document.getElementById("pt-father").textContent = stud.fatherName;
+            document.getElementById("pt-mother").textContent = stud.motherName;
+            document.getElementById("pt-branch").textContent = stud.branch;
+            document.getElementById("pt-section").textContent = stud.section;
+            document.getElementById("pt-sem").textContent = getFriendlySemester(stud.semester);
+            document.getElementById("pt-dob").textContent = stud.dob;
+            document.getElementById("pt-mobile").textContent = stud.mobile;
+            document.getElementById("pt-email").textContent = stud.email;
+            document.getElementById("pt-addr").textContent = stud.address;
+
+            // 3. Daily attendance table
+            const parentAttTbody = document.getElementById("parent-attendance-table");
+            const parentAttMobile = document.getElementById("parent-attendance-mobile-list");
+            if (stud.subjectAttendance) {
+                const row = stud.subjectAttendance.find(sub => sub.code === 'DAILY') || { conducted: 0, attended: 0, percent: 0 };
+                const absentDays = Math.max(0, row.conducted - row.attended);
+                const meetsReq = row.percent >= 75;
+                if (parentAttTbody) {
+                    parentAttTbody.innerHTML = "";
+                    parentAttTbody.innerHTML = `
+                        <tr>
+                            <td><strong>${row.conducted} Days</strong></td>
+                            <td>${row.attended} Days</td>
+                            <td class="text-danger">${absentDays} Days</td>
+                            <td><strong class="${meetsReq ? 'text-success' : 'text-danger'}">${row.percent}%</strong></td>
+                            <td><span class="badge ${meetsReq ? 'bg-success' : 'bg-danger'}">${meetsReq ? 'Sufficient' : 'Shortage'}</span></td>
+                        </tr>
+                    `;
+                }
+                if (parentAttMobile) {
+                    parentAttMobile.innerHTML = `
+                        <div class="glass-panel p-3 mb-3 border">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="small text-secondary fw-bold text-uppercase" style="letter-spacing: 0.5px;">Summary Log</span>
+                                <span class="badge ${meetsReq ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">
+                                    ${meetsReq ? 'Sufficient' : 'Shortage'}
+                                </span>
+                            </div>
+                            <div class="row g-2 text-center mb-3">
+                                <div class="col-4 border-end">
+                                    <div class="small text-muted" style="font-size:0.75rem;">Conducted</div>
+                                    <strong class="text-primary fs-6">${row.conducted} Days</strong>
+                                </div>
+                                <div class="col-4 border-end">
+                                    <div class="small text-muted" style="font-size:0.75rem;">Attended</div>
+                                    <strong class="text-success fs-6">${row.attended} Days</strong>
+                                </div>
+                                <div class="col-4">
+                                    <div class="small text-muted" style="font-size:0.75rem;">Absent</div>
+                                    <strong class="text-danger fs-6">${absentDays} Days</strong>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="small text-muted" style="font-size:0.75rem;">Attendance Percentage</span>
+                                    <strong class="${meetsReq ? 'text-success' : 'text-danger'}">${row.percent}%</strong>
+                                </div>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar ${meetsReq ? 'bg-primary' : 'bg-danger'}" role="progressbar" style="width: ${row.percent}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            // 4. Financial info
+            const totalFee = (stud.feePaid || 0) + (stud.feeDue || 0);
+            const totalFeeEl = document.getElementById("pt-fee-total");
+            if (totalFeeEl) totalFeeEl.textContent = "₹" + totalFee.toLocaleString();
+            document.getElementById("pt-fee-due").textContent = "₹" + stud.feeDue.toLocaleString();
+            document.getElementById("pt-fee-paid").textContent = "₹" + stud.feePaid.toLocaleString();
+            document.getElementById("pt-fee-duedate").textContent = stud.nextFeeDueDate;
+
+            // 5. Semester GPA logs table
+            const parentMarksTbody = document.getElementById("parent-marks-table");
+            const parentMarksMobile = document.getElementById("parent-marks-mobile-list");
+            if (stud.semesterResults) {
+                if (parentMarksTbody) parentMarksTbody.innerHTML = "";
+                if (parentMarksMobile) parentMarksMobile.innerHTML = "";
+                stud.semesterResults.forEach(row => {
+                    if (parentMarksTbody) {
+                        parentMarksTbody.innerHTML += `
+                            <tr onclick="viewSemesterGrades('${row.sem}')" style="cursor: pointer;" title="Click to view subject grades">
+                                <td><strong class="text-primary"><i class="fas fa-search-plus me-2 text-muted small"></i>${row.sem}</strong></td>
+                                <td class="text-center fw-bold text-primary">${row.sgpa.toFixed(2)}</td>
+                                <td class="text-center"><span class="badge bg-success-subtle text-success">${row.result}</span></td>
+                            </tr>
+                        `;
+                    }
+                    if (parentMarksMobile) {
+                        parentMarksMobile.innerHTML += `
+                            <div class="glass-panel p-3 mb-2 border card-interactive" onclick="viewSemesterGrades('${row.sem}')" style="cursor: pointer;">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="fw-bold text-primary mb-1"><i class="fas fa-search-plus me-2 text-muted small"></i>${row.sem}</h6>
+                                        <span class="badge bg-success-subtle text-success">${row.result}</span>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="small text-muted" style="font-size:0.7rem;">SGPA</div>
+                                        <h4 class="fw-bold text-primary mb-0">${row.sgpa.toFixed(2)}</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+            }
+
+            // 5.5 Mid Marks Logs table
+            const parentMidTbody = document.getElementById("parent-mid-marks-table");
+            const parentMidMobile = document.getElementById("parent-mid-marks-mobile-list");
+            if (stud.internalMarks) {
+                if (parentMidTbody) parentMidTbody.innerHTML = "";
+                if (parentMidMobile) parentMidMobile.innerHTML = "";
+                stud.internalMarks.forEach(row => {
+                    if (parentMidTbody) {
+                        parentMidTbody.innerHTML += `
+                            <tr>
+                                <td>${row.name} <span class="badge bg-secondary-subtle text-secondary ms-2">${row.code}</span></td>
+                                <td class="text-center">${row.mid1}</td>
+                                <td class="text-center">${row.mid2}</td>
+                                <td class="text-center">${row.assignment}</td>
+                                <td class="text-center fw-bold text-primary">${row.total}</td>
+                            </tr>
+                        `;
+                    }
+                    if (parentMidMobile) {
+                        parentMidMobile.innerHTML += `
+                            <div class="glass-panel p-3 mb-3 border">
+                                <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-2">
+                                    <span class="fw-bold text-primary" style="font-size: 0.9rem;">${row.name}</span>
+                                    <span class="badge bg-info-subtle text-info fw-bold">${row.total} / 30</span>
+                                </div>
+                                <div class="row g-2 text-center small">
+                                    <div class="col-4 border-end">
+                                        <div class="text-muted" style="font-size:0.7rem;">Mid-1</div>
+                                        <span class="fw-bold">${row.mid1}</span>
+                                    </div>
+                                    <div class="col-4 border-end">
+                                        <div class="text-muted" style="font-size:0.7rem;">Mid-2</div>
+                                        <span class="fw-bold">${row.mid2}</span>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="text-muted" style="font-size:0.7rem;">Assign</div>
+                                        <span class="fw-bold">${row.assignment}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+            }
+
+            // 6. Lab Marks Logs table
+            const parentLabTbody = document.getElementById("parent-lab-table");
+            const parentLabMobile = document.getElementById("parent-lab-mobile-list");
+            if (stud.labMarks) {
+                if (parentLabTbody) parentLabTbody.innerHTML = "";
+                if (parentLabMobile) parentLabMobile.innerHTML = "";
+                stud.labMarks.forEach(row => {
+                    if (parentLabTbody) {
+                        parentLabTbody.innerHTML += `
+                            <tr>
+                                <td>${row.name}</td>
+                                <td class="text-center">${row.internal}</td>
+                                <td class="text-center">${row.external}</td>
+                                <td class="text-center fw-bold text-primary">${row.total}</td>
+                            </tr>
+                        `;
+                    }
+                    if (parentLabMobile) {
+                        parentLabMobile.innerHTML += `
+                            <div class="glass-panel p-3 mb-3 border">
+                                <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-2">
+                                    <span class="fw-bold text-primary" style="font-size: 0.9rem;">${row.name}</span>
+                                    <span class="badge bg-info-subtle text-info fw-bold">${row.total} / 75</span>
+                                </div>
+                                <div class="row g-2 text-center small">
+                                    <div class="col-6 border-end">
+                                        <div class="text-muted" style="font-size:0.7rem;">Internal</div>
+                                        <span class="fw-bold">${row.internal} / 25</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="text-muted" style="font-size:0.7rem;">External</div>
+                                        <span class="fw-bold">${row.external} / 50</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+            }
+
+            // 7. Academic calendar log
+            const pCalendarTimeline = document.getElementById("parent-calendar-timeline");
+            if (pCalendarTimeline && calendar) {
+                pCalendarTimeline.innerHTML = "";
+                calendar.forEach(cal => {
+                    pCalendarTimeline.innerHTML += `
+                        <div class="timeline-item">
+                            <small class="text-primary fw-semibold">${cal.date}</small>
+                            <h6 class="fw-bold mb-1">${cal.event}</h6>
+                        </div>
+                    `;
+                });
+            }
+
+            // 8. Notifications / Circulars logs
+            const pAccordion = document.getElementById("parent-notif-accordion");
+            const pFullNotif = document.getElementById("parent-full-notifications");
+            
+            if (pAccordion) pAccordion.innerHTML = "";
+            if (pFullNotif) pFullNotif.innerHTML = "";
+
+            const uniqueNotifs = [];
+            const seenNotifs = new Set();
+            if (notifications) {
+                notifications.forEach(notif => {
+                    const uniqueKey = `${notif.title.toLowerCase().trim()}_${notif.content.toLowerCase().trim()}`;
+                    if (!seenNotifs.has(uniqueKey)) {
+                        seenNotifs.add(uniqueKey);
+                        uniqueNotifs.push(notif);
+                    }
+                });
+            }
+
+            if (uniqueNotifs.length > 0) {
+                uniqueNotifs.forEach((notif) => {
+                    if (pAccordion) {
+                        pAccordion.innerHTML += `
+                            <div class="p-3 border rounded mb-3 bg-white-50" style="background: rgba(255, 255, 255, 0.25);">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h6 class="fw-bold mb-0 text-primary">${notif.title}</h6>
+                                    <small class="text-muted">${notif.date}</small>
+                                </div>
+                                <p class="text-secondary small mb-1">${notif.content}</p>
+                                <div class="text-end small text-muted font-monospace">- ${notif.sender}</div>
+                            </div>
+                        `;
+                    }
+                    
+                    if (pFullNotif) {
+                        pFullNotif.innerHTML += `
+                            <div class="p-3 border rounded mb-3 bg-white-50">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <h6 class="fw-bold text-primary">${notif.title}</h6>
+                                    <span class="text-muted small">${notif.date}</span>
+                                </div>
+                                <p class="text-secondary mb-1 small">${notif.content}</p>
+                                <div class="text-end small text-muted">- Issued by ${notif.sender}</div>
+                            </div>
+                        `;
+                    }
+                });
+            }
+        }
+
+        // View semester grades details (Parent Portal)
+        async function viewSemesterGrades(semName) {
+            const tbody = document.getElementById("semesterGradesTableBody");
+            document.getElementById("semesterGradesModalLabel").textContent = `${semName} Subject-wise Marks`;
+            
+            if (tbody) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-3"><div class="spinner-border spinner-border-sm text-primary" role="status"></div> Loading course records...</td></tr>';
+            }
+
+            const modal = new bootstrap.Modal(document.getElementById("semesterGradesModal"));
+            modal.show();
+
+            const parent = await db_getParent(session.id);
+            if (!parent) return;
+
+            const marks = await db_getSemesterMarks(parent.rollNumber, semName);
+            
+            if (tbody) {
+                tbody.innerHTML = "";
+                if (marks && marks.length > 0) {
+                    marks.forEach(row => {
+                        const isPass = row.grade !== 'F';
+                        tbody.innerHTML += `
+                            <tr>
+                                <td class="fw-medium">${row.name} <span class="badge bg-secondary-subtle text-secondary ms-2">${row.code}</span></td>
+                                <td class="text-center">${row.internal}</td>
+                                <td class="text-center">${row.external}</td>
+                                <td class="text-center fw-bold text-primary">${row.total}</td>
+                                <td class="text-center"><span class="badge ${isPass ? 'bg-success' : 'bg-danger'}">${row.grade}</span></td>
+                                <td class="text-center">${row.credits}</td>
+                            </tr>
+                        `;
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No records found.</td></tr>';
+                }
+            }
+        }
+    </script>
+
+    <!-- Semester Grades Details Modal (Parent Portal) -->
+    <div class="modal fade" id="semesterGradesModal" tabindex="-1" aria-labelledby="semesterGradesModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content glass-panel" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.3);">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-primary" id="semesterGradesModalLabel">Semester Subject Grades</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th class="text-center">Internal</th>
+                                    <th class="text-center">External</th>
+                                    <th class="text-center">Total</th>
+                                    <th class="text-center">Grade</th>
+                                    <th class="text-center">Credits</th>
+                                </tr>
+                            </thead>
+                            <tbody id="semesterGradesTableBody">
+                                <!-- Dynamic Grades -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Mobile Bottom Tab Dropdown for Marks -->
+    <div id="mobile-marks-dropdown" class="mobile-marks-dropdown-tray d-none">
+        <a href="javascript:void(0)" class="mobile-marks-dropdown-item" onclick="selectMobileMarksSection('child-mid-marks-sec')">
+            <i class="fas fa-edit"></i>
+            <span>Mid Marks</span>
+        </a>
+        <a href="javascript:void(0)" class="mobile-marks-dropdown-item" onclick="selectMobileMarksSection('child-marks-sec')">
+            <i class="fas fa-award"></i>
+            <span>Semester Results</span>
+        </a>
+        <a href="javascript:void(0)" class="mobile-marks-dropdown-item" onclick="selectMobileMarksSection('child-lab-sec')">
+            <i class="fas fa-flask"></i>
+            <span>Lab Marks</span>
+        </a>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav">
+        <a href="javascript:void(0)" class="bottom-nav-item active" onclick="document.querySelector('[data-section=\'parent-dashboard-sec\']').click(); updateBottomActive(this); closeMobileMarksDropdown();">
+            <i class="fas fa-desktop"></i>
+            <span>Home</span>
+        </a>
+        <a href="javascript:void(0)" class="bottom-nav-item" onclick="document.querySelector('[data-section=\'child-attendance-sec\']').click(); updateBottomActive(this); closeMobileMarksDropdown();">
+            <i class="fas fa-calendar-check"></i>
+            <span>Attendance</span>
+        </a>
+        <a href="javascript:void(0)" class="bottom-nav-item" id="bottom-nav-marks-btn" onclick="toggleMobileMarksDropdown(this)">
+            <i class="fas fa-graduation-cap"></i>
+            <span>Marks</span>
+        </a>
+        <a href="javascript:void(0)" class="bottom-nav-item" id="bottom-nav-more-btn" onclick="toggleMobileSidebar(); closeMobileMarksDropdown();">
+            <i class="fas fa-bars"></i>
+            <span>More</span>
+        </a>
+    </nav>
+
+    <script>
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById("sidebar");
+            if (sidebar) {
+                sidebar.classList.toggle("active");
+            }
+        }
+
+        function updateBottomActive(el) {
+            document.querySelectorAll('.bottom-nav-item').forEach(item => item.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        // Toggle collapsible submenus in Sidebar
+        function toggleSidebarDropdown(el) {
+            const parent = el.closest('.menu-item-dropdown');
+            const submenu = parent.querySelector('.sidebar-submenu');
+            
+            if (parent.classList.contains('open')) {
+                parent.classList.remove('open');
+                submenu.classList.add('d-none');
+            } else {
+                parent.classList.add('open');
+                submenu.classList.remove('d-none');
+            }
+        }
+
+        // Toggle mobile bottom nav marks dropdown tray
+        function toggleMobileMarksDropdown(btn) {
+            const dropdown = document.getElementById('mobile-marks-dropdown');
+            if (!dropdown) return;
+            
+            if (dropdown.classList.contains('d-none')) {
+                dropdown.classList.remove('d-none');
+                updateBottomActive(btn);
+            } else {
+                dropdown.classList.add('d-none');
+            }
+        }
+
+        // Close mobile Marks dropdown
+        function closeMobileMarksDropdown() {
+            const dropdown = document.getElementById('mobile-marks-dropdown');
+            if (dropdown) dropdown.classList.add('d-none');
+        }
+
+        // Handle mobile Marks item clicks
+        function selectMobileMarksSection(sectionId) {
+            const matchedSidebarItem = document.querySelector(`.sidebar-menu li[data-section="${sectionId}"]`);
+            if (matchedSidebarItem) {
+                document.querySelectorAll(".sidebar-menu li").forEach(mi => mi.classList.remove("active"));
+                
+                const parentDropdown = matchedSidebarItem.closest('.menu-item-dropdown');
+                if (parentDropdown && !parentDropdown.classList.contains('open')) {
+                    parentDropdown.classList.add('open');
+                    const submenu = parentDropdown.querySelector('.sidebar-submenu');
+                    if (submenu) submenu.classList.remove('d-none');
+                }
+                
+                matchedSidebarItem.click();
+            }
+            closeMobileMarksDropdown();
+        }
+
+        // Close dropdown when tapping anywhere outside
+        document.addEventListener('click', function(e) {
+            const dropdown = document.getElementById('mobile-marks-dropdown');
+            const btn = document.getElementById('bottom-nav-marks-btn');
+            if (dropdown && !dropdown.classList.contains('d-none')) {
+                if (!dropdown.contains(e.target) && !btn.contains(e.target)) {
+                    dropdown.classList.add('d-none');
+                }
+            }
+        });
+        async function downloadMidMarksReport() {
+            const parent = await db_getParent(session.id);
+            const stud = await db_getStudent(parent.rollNumber);
+            if (!stud || !stud.internalMarks) {
+                showToast("No internal marks data available to download.", "error");
+                return;
+            }
+            
+            let text = `========================================================================\n`;
+            text += `         NRI INSTITUTE OF TECHNOLOGY - AUTONOMOUS ACADEMIC RECORD       \n`;
+            text += `                     MIDTERM ASSESSMENT MARKS REPORT                    \n`;
+            text += `========================================================================\n\n`;
+            text += `Student Name: ${stud.name}\n`;
+            text += `Roll Number:  ${stud.rollNumber}\n`;
+            text += `Class:        ${stud.year} - ${getFriendlySemester(stud.semester)}\n`;
+            text += `Section:      ${stud.section}\n`;
+            text += `Generated At: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}\n\n`;
+            text += `------------------------------------------------------------------------\n`;
+            text += `Subject Code | Subject Name                   | Mid-1 | Mid-2 | Assign | Total\n`;
+            text += `------------------------------------------------------------------------\n`;
+            stud.internalMarks.forEach(row => {
+                const code = (row.code || "").padEnd(12);
+                const name = (row.name || "").substring(0, 30).padEnd(30);
+                const m1 = String(row.mid1 || 0).padStart(5);
+                const m2 = String(row.mid2 || 0).padStart(5);
+                const ass = String(row.assignment || 0).padStart(6);
+                const tot = String(row.total || 0).padStart(5);
+                text += `${code} | ${name} | ${m1} | ${m2} | ${ass} | ${tot}\n`;
+            });
+            text += `------------------------------------------------------------------------\n\n`;
+            text += `* This is a computer-generated marks report verified from NRI cloud database. *\n`;
+            text += `========================================================================\n`;
+            
+            triggerDownloadBlob(text, `${stud.rollNumber}_mid_marks.txt`);
+        }
+
+        async function downloadSemMarksReport() {
+            const parent = await db_getParent(session.id);
+            const stud = await db_getStudent(parent.rollNumber);
+            if (!stud || !stud.semesterResults) {
+                showToast("No semester marks data available to download.", "error");
+                return;
+            }
+            
+            let text = `========================================================================\n`;
+            text += `         NRI INSTITUTE OF TECHNOLOGY - AUTONOMOUS ACADEMIC RECORD       \n`;
+            text += `                      SEMESTER GRADE SHEETS REPORT                      \n`;
+            text += `========================================================================\n\n`;
+            text += `Student Name: ${stud.name}\n`;
+            text += `Roll Number:  ${stud.rollNumber}\n`;
+            text += `Class:        ${stud.year} - ${getFriendlySemester(stud.semester)}\n`;
+            text += `Section:      ${stud.section}\n`;
+            text += `CGPA Agg:     ${stud.cgpa.toFixed(2)}\n`;
+            text += `Generated At: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}\n\n`;
+            text += `------------------------------------------------------------------------\n`;
+            text += `Academic Semester                     | SGPA    | Status\n`;
+            text += `------------------------------------------------------------------------\n`;
+            stud.semesterResults.forEach(row => {
+                const sem = (row.sem || "").padEnd(37);
+                const sgpa = (row.sgpa || 0.0).toFixed(2).padStart(7);
+                const res = (row.result || "PASS").padStart(8);
+                text += `${sem} | ${sgpa} | ${res}\n`;
+            });
+            text += `------------------------------------------------------------------------\n\n`;
+            text += `* This is a computer-generated grade sheet report verified from NRI cloud database. *\n`;
+            text += `========================================================================\n`;
+            
+            triggerDownloadBlob(text, `${stud.rollNumber}_semester_results.txt`);
+        }
+
+        function triggerDownloadBlob(content, filename) {
+            const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast(`Downloaded ${filename} successfully!`, "success");
+        }
+
+        // Handle physical Android back button
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+            const { App } = window.Capacitor.Plugins;
+            let lastBackPress = 0;
+
+            App.addListener('backButton', () => {
+                const activeSection = document.querySelector('.dashboard-section:not(.d-none)');
+                
+                if (activeSection && activeSection.id !== 'parent-dashboard-sec') {
+                    // Go back to Home dashboard overview section
+                    const homeSidebarItem = document.querySelector('[data-section="parent-dashboard-sec"]');
+                    if (homeSidebarItem) {
+                        homeSidebarItem.click();
+                    } else {
+                        // fallback if click fails
+                        document.querySelectorAll('.dashboard-section').forEach(sec => {
+                            sec.classList.add('d-none');
+                            sec.classList.remove('active-section');
+                        });
+                        const homeSec = document.getElementById('parent-dashboard-sec');
+                        if (homeSec) {
+                            homeSec.classList.remove('d-none');
+                            homeSec.classList.add('active-section');
+                        }
+                    }
+                } else {
+                    // Already on dashboard overview home section. Ask to exit.
+                    const now = Date.now();
+                    if (now - lastBackPress < 2000) {
+                        App.exitApp();
+                    } else {
+                        lastBackPress = now;
+                        if (typeof showToast === 'function') {
+                            showToast("Press back again to exit", "info");
+                        } else {
+                            const toast = document.createElement("div");
+                            toast.style.position = "fixed";
+                            toast.style.bottom = "80px";
+                            toast.style.left = "50%";
+                            toast.style.transform = "translateX(-50%)";
+                            toast.style.background = "rgba(0, 0, 0, 0.75)";
+                            toast.style.color = "#fff";
+                            toast.style.padding = "8px 16px";
+                            toast.style.borderRadius = "20px";
+                            toast.style.fontSize = "14px";
+                            toast.style.zIndex = "9999";
+                            toast.style.backdropFilter = "blur(4px)";
+                            toast.innerText = "Press back again to exit";
+                            document.body.appendChild(toast);
+                            setTimeout(() => toast.remove(), 2000);
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

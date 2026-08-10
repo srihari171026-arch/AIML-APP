@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Student Dashboard - NRI Institute of Technology ERP</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom Style System -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<!-- Supabase SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<body>
+
+    <div class="app-wrapper">
+        <!-- ==========================================================================
+             SIDEBAR NAVIGATION
+             ========================================================================== -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <!-- SVG Logo -->
+                <svg width="35" height="35" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="44" stroke="#0d6efd" stroke-width="6"/>
+                    <circle cx="50" cy="50" r="28" stroke="#0dcaf0" stroke-width="4" stroke-dasharray="6 4"/>
+                    <circle cx="50" cy="50" r="12" fill="#0d6efd"/>
+                </svg>
+                <div>
+                    <h6 class="fw-bold mb-0 text-primary">NRI Portal</h6>
+                    <small class="text-secondary" style="font-size: 0.75rem;">AIML Department</small>
+                </div>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="menu-item active" data-section="dashboard-sec">
+                    <a href="javascript:void(0)"><i class="fas fa-chart-line"></i><span>Dashboard</span></a>
+                </li>
+                <li class="menu-item">
+                    <a href="student-profile.html"><i class="fas fa-user-circle"></i><span>My Profile</span></a>
+                </li>
+                <li class="menu-item" data-section="attendance-sec">
+                    <a href="javascript:void(0)"><i class="fas fa-calendar-check"></i><span>Attendance</span></a>
+                </li>
+                <li class="menu-item-dropdown">
+                    <a href="javascript:void(0)" onclick="toggleSidebarDropdown(this)">
+                        <i class="fas fa-edit"></i><span>Marks</span>
+                        <i class="fas fa-chevron-down ms-auto dropdown-chevron"></i>
+                    </a>
+                    <ul class="sidebar-submenu d-none">
+                        <li class="menu-item" data-section="internal-marks-sec">
+                            <a href="javascript:void(0)"><i class="fas fa-pen-square me-2"></i><span>Internal Marks</span></a>
+                        </li>
+                        <li class="menu-item" data-section="semester-marks-sec">
+                            <a href="javascript:void(0)"><i class="fas fa-graduation-cap me-2"></i><span>Semester Marks</span></a>
+                        </li>
+                        <li class="menu-item" data-section="lab-marks-sec">
+                            <a href="javascript:void(0)"><i class="fas fa-flask me-2"></i><span>Lab Marks</span></a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="menu-item" data-section="syllabus-sec">
+                    <a href="javascript:void(0)"><i class="fas fa-book-open"></i><span>Syllabus</span></a>
+                </li>
+                <li class="menu-item" data-section="calendar-sec">
+                    <a href="javascript:void(0)"><i class="fas fa-calendar-alt"></i><span>Academic Calendar</span></a>
+                </li>
+                <li class="menu-item" data-section="timetable-sec">
+                    <a href="javascript:void(0)"><i class="fas fa-clock"></i><span>Class Timetable</span></a>
+                </li>
+                <li class="menu-item" data-section="assignments-sec">
+                    <a href="javascript:void(0)"><i class="fas fa-tasks"></i><span>Assignments</span></a>
+                </li>
+                <li class="menu-item" data-section="notes-sec">
+                    <a href="javascript:void(0)"><i class="fas fa-file-pdf"></i><span>Class Notes</span></a>
+                </li>
+                <li class="menu-item" data-section="downloads-sec">
+                    <a href="javascript:void(0)"><i class="fas fa-download"></i><span>Downloads</span></a>
+                </li>
+                <li class="menu-item" data-section="notifications-sec">
+                    <a href="javascript:void(0)"><i class="fas fa-bell"></i><span>Notifications</span></a>
+                </li>
+                <li class="menu-item" data-section="settings-sec">
+                    <a href="javascript:void(0)"><i class="fas fa-cog"></i><span>Settings</span></a>
+                </li>
+                <li class="mt-4 border-top border-light pt-2">
+                    <a href="javascript:void(0)" onclick="logout()" class="text-danger"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- ==========================================================================
+             MAIN CONTENT WRAPPER
+             ========================================================================== -->
+        <main class="main-content">
+            
+            <!-- TOP NAVBAR -->
+            <header class="top-header">
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Hamburger menu toggle is removed from top and placed in the bottom navigation on mobile -->
+                    <!-- Read-Only Tag -->
+                    <span class="read-only-badge">
+                        <i class="fas fa-lock"></i> Read-Only Portal
+                    </span>
+                    <span class="db-status-badge" id="db-status-indicator">
+                        <span class="db-status-dot"></span>
+                        <span class="db-status-text">Connecting...</span>
+                    </span>
+                </div>
+
+                <div class="header-search d-none d-md-block">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="globalSearch" placeholder="Search syllabus, notes, events..." oninput="handleSearch(this.value)">
+                </div>
+
+                <div class="header-actions">
+                    <!-- Dark/Light Theme Button -->
+                    <button class="btn-icon theme-toggle-btn" title="Toggle Theme">
+                        <i class="fas fa-moon"></i>
+                    </button>
+
+                    <!-- Notifications Dropdown -->
+                    <div class="dropdown">
+                        <button class="btn-icon" id="notifDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge-dot"></span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end glass-panel notif-menu-list p-2" aria-labelledby="notifDropdown" id="headerNotifList">
+                            <!-- Dynamic Content Inserted by Script -->
+                        </div>
+                    </div>
+
+                    <!-- User Profile Dropdown -->
+                    <div class="dropdown">
+                        <div class="user-profile-dropdown" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="" alt="User" id="headerUserAvatar" class="user-avatar">
+                            <span class="fw-semibold text-secondary d-none d-lg-inline" id="headerUserName">Loading...</span>
+                            <i class="fas fa-chevron-down text-muted small"></i>
+                        </div>
+                        <ul class="dropdown-menu dropdown-menu-end glass-panel p-2 mt-2" aria-labelledby="profileDropdown">
+                            <li><a class="dropdown-item rounded" href="student-profile.html"><i class="fas fa-user-circle me-2"></i>My Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger rounded" href="javascript:void(0)" onclick="logout()"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ==========================================================================
+                 DASHBOARD SECTIONS
+                 ========================================================================== -->
+            <div id="content-container">
+
+                <!-- 1. DASHBOARD OVERVIEW SECTION -->
+                <section id="dashboard-sec" class="dashboard-section active-section">
+                    <div class="row g-4 mb-4">
+                        <!-- Card 1: Attendance -->
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <div class="glass-panel stat-card grad-card-blue h-100">
+                                <i class="fas fa-calendar-check card-icon"></i>
+                                <span class="text-white-50 small fw-bold">Overall Attendance</span>
+                                <h2 class="fw-bold mt-2 mb-1" id="stat-attendance">--</h2>
+                                <small class="text-white-50"><i class="fas fa-check-circle me-1"></i>Min. 75% Required</small>
+                            </div>
+                        </div>
+                        <!-- Card 2: Current Semester -->
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <div class="glass-panel stat-card grad-card-cyan h-100">
+                                <i class="fas fa-university card-icon"></i>
+                                <span class="text-white-50 small fw-bold">Current Semester</span>
+                                <h2 class="fw-bold mt-2 mb-1" id="stat-semester">--</h2>
+                                <small class="text-white-50"><i class="fas fa-book-reader me-1"></i>Year: 3rd Year</small>
+                            </div>
+                        </div>
+                        <!-- Card 3: CGPA -->
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <div class="glass-panel stat-card grad-card-purple h-100">
+                                <i class="fas fa-chart-line card-icon"></i>
+                                <span class="text-white-50 small fw-bold">CGPA</span>
+                                <h2 class="fw-bold mt-2 mb-1" id="stat-cgpa">--</h2>
+                                <small class="text-white-50"><i class="fas fa-trophy me-1"></i>Grade: Outstanding</small>
+                            </div>
+                        </div>
+                        <!-- Card 4: Fee Status -->
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <div class="glass-panel stat-card grad-card-emerald h-100">
+                                <i class="fas fa-receipt card-icon"></i>
+                                <span class="text-white-50 small fw-bold">Fee Status</span>
+                                <h2 class="fw-bold mt-2 mb-1" id="stat-fee">--</h2>
+                                <small class="text-white-50"><i class="fas fa-check me-1"></i>No Pending Dues</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <!-- Left Panel: Notifications -->
+                        <div class="col-12 col-lg-8">
+                            <div class="glass-panel p-4 mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h5 class="fw-bold mb-0 text-primary"><i class="fas fa-bullhorn me-2"></i>Notifications Board</h5>
+                                    <span class="badge bg-primary rounded-pill" id="dashboard-notif-count">0 New</span>
+                                </div>
+                                <div class="accordion accordion-flush" id="notifAccordion">
+                                    <!-- Dynamic Notifications -->
+                                </div>
+                            </div>
+
+                            <!-- Timetable Quickview -->
+                            <div class="glass-panel p-4">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h5 class="fw-bold mb-0 text-primary"><i class="fas fa-calendar-alt me-2"></i>Today's Class Schedule</h5>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size: 0.75rem;" onclick="showWeeklyTimetableModal()"><i class="fas fa-table me-1"></i>Weekly Grid</button>
+                                        <span class="badge bg-primary text-capitalize" id="today-day-text">Monday</span>
+                                    </div>
+                                </div>
+                                <div class="row g-3" id="today-schedule-grid">
+                                    <!-- Dynamic schedule -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Overall Attendance & Quick links -->
+                        <div class="col-12 col-lg-4">
+                            <div class="glass-panel p-4 text-center mb-4">
+                                <h5 class="fw-bold text-start mb-4 text-primary"><i class="fas fa-chart-pie me-2"></i>Attendance Breakdown</h5>
+                                <div class="progress-ring-box">
+                                    <!-- SVG Progress ring -->
+                                    <svg width="120" height="120">
+                                        <circle cx="60" cy="60" r="50" stroke="rgba(13, 110, 253, 0.1)" stroke-width="10" fill="transparent"/>
+                                        <circle id="attendanceProgressRing" cx="60" cy="60" r="50" stroke="var(--primary-color)" stroke-width="10" fill="transparent" stroke-dasharray="314.15" stroke-dashoffset="314.15"/>
+                                    </svg>
+                                    <div class="progress-ring-text" id="attendanceText">0%</div>
+                                </div>
+                                <p class="text-secondary small mt-3 px-3">
+                                    Keep your attendance above 75% to stay eligible for semesters.
+                                </p>
+                            </div>
+
+                            <div class="glass-panel p-4">
+                                <h5 class="fw-bold mb-4 text-primary"><i class="fas fa-link me-2"></i>Quick Links</h5>
+                                <a href="javascript:void(0)" class="quick-link-btn" onclick="viewPDF('Academic Calendar 2026')">
+                                    <span class="small"><i class="fas fa-calendar-check me-2 text-danger"></i>Academic Calendar 2026</span>
+                                    <i class="fas fa-eye small text-muted"></i>
+                                </a>
+                                <a href="javascript:void(0)" class="quick-link-btn" onclick="viewPDF('AIML Sem-VI Syllabus')">
+                                    <span class="small"><i class="fas fa-book me-2 text-warning"></i>AIML Sem-VI Syllabus PDF</span>
+                                    <i class="fas fa-eye small text-muted"></i>
+                                </a>
+                                <a href="javascript:void(0)" class="quick-link-btn" onclick="viewPDF('Class Timetable Sem-VI')">
+                                    <span class="small"><i class="fas fa-clock me-2 text-info"></i>Class Time Table Sem-VI</span>
+                                    <i class="fas fa-eye small text-muted"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. ATTENDANCE SECTION -->
+                <section id="attendance-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-3"><i class="fas fa-calendar-check me-2"></i>Daily Attendance Ledger</h4>
+                        <p class="text-secondary small mb-4">Displaying real-time day-wise records. Discrepancies can be discussed with HOD/Faculty members.</p>
+                        <div id="attendance-mobile-list" class="d-md-none">
+                            <!-- Dynamic mobile cards -->
+                        </div>
+                        <div class="table-responsive d-none d-md-block">
+                            <table class="table table-hover table-custom align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Total Working Days</th>
+                                        <th>Total Days Present</th>
+                                        <th>Total Days Absent</th>
+                                        <th>Attendance Percentage</th>
+                                        <th>Eligibility Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendance-table-body">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. INTERNAL MARKS SECTION -->
+                <section id="internal-marks-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-3"><i class="fas fa-edit me-2"></i>Internal Assessment Marks</h4>
+                        <p class="text-secondary small mb-4">Internal performance logs including Midterm Exams and assignments (Max Marks: Midterm 25, Assignment 5).</p>
+                        <div id="internals-mobile-list" class="d-md-none">
+                            <!-- Dynamic mobile cards -->
+                        </div>
+                        <div class="table-responsive d-none d-md-block">
+                            <table class="table table-hover table-custom align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Subject Name</th>
+                                        <th class="text-center">Mid Exam 1</th>
+                                        <th class="text-center">Mid Exam 2</th>
+                                        <th class="text-center">Assignment</th>
+                                        <th class="text-center">Total (Max 30)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="internals-table-body">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. SEMESTER MARKS SECTION -->
+                <section id="semester-marks-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-3"><i class="fas fa-graduation-cap me-2"></i>Semester Academic Record</h4>
+                        <p class="text-secondary small mb-4">Overall Semester performance history. (Calculated SGPA and aggregate CGPA)</p>
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6 col-lg-4">
+                                <div class="p-3 border rounded text-center" style="background: rgba(13, 110, 253, 0.04);">
+                                    <span class="text-muted small">Aggregate CGPA</span>
+                                    <h3 class="fw-bold mt-1 text-primary" id="sem-cgpa-display">0.00</h3>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4">
+                                <div class="p-3 border rounded text-center" style="background: rgba(6, 182, 212, 0.04);">
+                                    <span class="text-muted small">Total Credits Earned</span>
+                                    <h3 class="fw-bold mt-1 text-info" id="sem-credits-display">0</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="semresults-mobile-list" class="d-md-none">
+                            <!-- Dynamic mobile cards -->
+                        </div>
+                        <div class="table-responsive d-none d-md-block">
+                            <table class="table table-hover table-custom align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Semester</th>
+                                        <th class="text-center">SGPA</th>
+                                        <th class="text-center">Result Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="semresults-table-body">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. LAB MARKS SECTION -->
+                <section id="lab-marks-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-3"><i class="fas fa-flask me-2"></i>Lab Assessment Ledger</h4>
+                        <p class="text-secondary small mb-4">Contains internal lab reviews, manual evaluations, and semester end lab external scores.</p>
+                        <div id="labmarks-mobile-list" class="d-md-none">
+                            <!-- Dynamic mobile cards -->
+                        </div>
+                        <div class="table-responsive d-none d-md-block">
+                            <table class="table table-hover table-custom align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Laboratory Name</th>
+                                        <th class="text-center">Lab Internal (25)</th>
+                                        <th class="text-center">Lab External (50)</th>
+                                        <th class="text-center">Total Marks (75)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="labmarks-table-body">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. SYLLABUS SECTION -->
+                <section id="syllabus-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-3"><i class="fas fa-book-open me-2"></i>Academic Syllabus Book</h4>
+                        <p class="text-secondary small mb-4">Download or view detailed JNTU R20 curriculum syllabus books for all VI Sem AIML courses.</p>
+                        <div class="row g-3" id="syllabus-grid">
+                            <!-- Dynamic Syllabus List -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 7. CALENDAR SECTION -->
+                <section id="calendar-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-3"><i class="fas fa-calendar-alt me-2"></i>Academic Calendar (2026)</h4>
+                        <p class="text-secondary small mb-4">Important scheduled event timelines, examinations, holidays, and college functions.</p>
+                        <div class="timeline" id="calendar-timeline">
+                            <!-- Dynamic Timeline Items -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 8. TIMETABLE SECTION -->
+                <section id="timetable-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-3"><i class="fas fa-clock me-2"></i>Class & Laboratory Timetable</h4>
+                        <!-- Semester Selector (Semester One vs Semester Two) -->
+                        <div class="mb-4 d-flex gap-2 justify-content-start align-items-center">
+                            <span class="fw-semibold text-secondary small me-2"><i class="fas fa-filter me-1"></i>Semester:</span>
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Semester toggle">
+                                <button type="button" class="btn btn-outline-primary active" id="btn-sem-toggle-1" onclick="changeTimetableSemester('Semester I')">Semester One</button>
+                                <button type="button" class="btn btn-outline-primary" id="btn-sem-toggle-2" onclick="changeTimetableSemester('Semester II')">Semester Two</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Tabs for Class and Lab Timetables -->
+                        <ul class="nav nav-pills mb-4" id="pills-tab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="pills-class-tab" data-bs-toggle="pill" data-bs-target="#pills-class" type="button" role="tab" aria-controls="pills-class" aria-selected="true"><i class="fas fa-chalkboard me-2"></i>Class Timetable</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="pills-lab-tab" data-bs-toggle="pill" data-bs-target="#pills-lab" type="button" role="tab" aria-controls="pills-lab" aria-selected="false"><i class="fas fa-flask me-2"></i>Lab Timetable</button>
+                            </li>
+                        </ul>
+                        <div class="tab-content" id="pills-tabContent">
+                            <!-- Class Schedule Grid -->
+                            <div class="tab-pane fade show active" id="pills-class" role="tabpanel" aria-labelledby="pills-class-tab">
+                                <div class="timetable-grid" id="class-timetable-grid">
+                                    <!-- Dynamic -->
+                                </div>
+                            </div>
+                            <!-- Lab Schedule Grid -->
+                            <div class="tab-pane fade" id="pills-lab" role="tabpanel" aria-labelledby="pills-lab-tab">
+                                <div class="timetable-grid" id="lab-timetable-grid">
+                                    <!-- Dynamic -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-end mt-4">
+                            <button class="btn btn-outline-primary" onclick="triggerPDF('Full Timetable Ledger')"><i class="fas fa-download me-2"></i>Download Complete Timetable</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 9. ASSIGNMENTS SECTION -->
+                <section id="assignments-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-3"><i class="fas fa-tasks me-2"></i>Assignments Submission Portal</h4>
+                        <p class="text-secondary small mb-4">Review ongoing or completed homework assessments. Submissions are read-only here.</p>
+                        <div class="d-md-none" id="assignments-mobile-list">
+                            <!-- Assignment Card 1 -->
+                            <div class="glass-panel p-3 mb-3 border">
+                                <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-2">
+                                    <span class="fw-bold text-primary">Deep Learning</span>
+                                    <span class="badge bg-success-subtle text-success">Completed</span>
+                                </div>
+                                <div class="mb-3">
+                                    <small class="text-secondary d-block">Topic</small>
+                                    <span class="fw-semibold">Assignment-1: Build LSTM Networks from scratch</span>
+                                </div>
+                                <div class="row g-2 text-center mb-3 small">
+                                    <div class="col-6 border-end">
+                                        <div class="text-muted">Due Date</div>
+                                        <span class="fw-semibold">2026-08-15</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="text-muted">Grading</div>
+                                        <span class="fw-bold text-primary">5 / 5</span>
+                                    </div>
+                                </div>
+                                <div class="d-grid">
+                                    <button class="btn btn-sm btn-outline-primary py-2" onclick="viewPDF('Assignment-1: Build LSTM Networks (Rahul Sharma)')">
+                                        <i class="fas fa-eye me-1"></i>View Submission
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Assignment Card 2 -->
+                            <div class="glass-panel p-3 mb-3 border">
+                                <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-2">
+                                    <span class="fw-bold text-primary">Natural Language Processing</span>
+                                    <span class="badge bg-success-subtle text-success">Completed</span>
+                                </div>
+                                <div class="mb-3">
+                                    <small class="text-secondary d-block">Topic</small>
+                                    <span class="fw-semibold">Assignment-1: Text preprocessing & tokenization algorithms</span>
+                                </div>
+                                <div class="row g-2 text-center mb-3 small">
+                                    <div class="col-6 border-end">
+                                        <div class="text-muted">Due Date</div>
+                                        <span class="fw-semibold">2026-08-18</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="text-muted">Grading</div>
+                                        <span class="fw-bold text-primary">5 / 5</span>
+                                    </div>
+                                </div>
+                                <div class="d-grid">
+                                    <button class="btn btn-sm btn-outline-primary py-2" onclick="viewPDF('Assignment-1: Text Preprocessing (Rahul Sharma)')">
+                                        <i class="fas fa-eye me-1"></i>View Submission
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Assignment Card 3 -->
+                            <div class="glass-panel p-3 mb-3 border">
+                                <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-2">
+                                    <span class="fw-bold text-primary">Reinforcement Learning</span>
+                                    <span class="badge bg-warning-subtle text-warning">Pending</span>
+                                </div>
+                                <div class="mb-3">
+                                    <small class="text-secondary d-block">Topic</small>
+                                    <span class="fw-semibold">Assignment-1: Dynamic programming and Bellman optimality equation derivations</span>
+                                </div>
+                                <div class="row g-2 text-center mb-3 small">
+                                    <div class="col-6 border-end">
+                                        <div class="text-muted">Due Date</div>
+                                        <span class="fw-semibold">2026-08-25</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="text-muted">Grading</div>
+                                        <span class="text-muted">Not Graded</span>
+                                    </div>
+                                </div>
+                                <div class="d-grid">
+                                    <span class="text-muted text-center small py-1"><i class="fas fa-exclamation-circle me-1"></i>No Submission</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-responsive d-none d-md-block">
+                            <table class="table table-hover table-custom align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Subject</th>
+                                        <th>Topic</th>
+                                        <th>Due Date</th>
+                                        <th>Status</th>
+                                        <th>Grading</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Deep Learning</td>
+                                        <td>Assignment-1: Build LSTM Networks from scratch</td>
+                                        <td>2026-08-15</td>
+                                        <td><span class="badge bg-success-subtle text-success border border-success-subtle">Completed</span></td>
+                                        <td>5 / 5</td>
+                                        <td class="text-end"><button class="btn btn-sm btn-outline-primary py-1 px-2" onclick="viewPDF('Assignment-1: Build LSTM Networks (Rahul Sharma)')"><i class="fas fa-eye me-1"></i>View Submission</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Natural Language Processing</td>
+                                        <td>Assignment-1: Text preprocessing & tokenization algorithms</td>
+                                        <td>2026-08-18</td>
+                                        <td><span class="badge bg-success-subtle text-success border border-success-subtle">Completed</span></td>
+                                        <td>5 / 5</td>
+                                        <td class="text-end"><button class="btn btn-sm btn-outline-primary py-1 px-2" onclick="viewPDF('Assignment-1: Text Preprocessing (Rahul Sharma)')"><i class="fas fa-eye me-1"></i>View Submission</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Reinforcement Learning</td>
+                                        <td>Assignment-1: Dynamic programming and Bellman optimality equation derivations</td>
+                                        <td>2026-08-25</td>
+                                        <td><span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pending</span></td>
+                                        <td>Not Graded</td>
+                                        <td class="text-end"><span class="text-muted small">No Submission</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 10. CLASS NOTES SECTION -->
+                <section id="notes-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-3"><i class="fas fa-file-pdf me-2"></i>Class Notes / Lectures</h4>
+                        <p class="text-secondary small mb-4">Academic study materials and reference PPTs/PDFs uploaded by respective subject handling teachers.</p>
+                        <div class="row g-3" id="class-notes-grid">
+                            <!-- Dynamic Notes List -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 11. DOWNLOADS SECTION -->
+                <section id="downloads-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-3"><i class="fas fa-download me-2"></i>Downloads Center</h4>
+                        <p class="text-secondary small mb-4">All university application forms, exam registration details, no-due certificates, and formats.</p>
+                        <div class="row g-3">
+                            <div class="col-md-6 col-lg-4">
+                                <div class="p-3 border rounded d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="fw-bold mb-1" id="student-regulation-title">JNTUK R20 Regulations</h6>
+                                        <small class="text-muted">PDF - 1.2 MB</small>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="triggerPDF('JNTUK R20 Regulations Document')"><i class="fas fa-download"></i></button>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4">
+                                <div class="p-3 border rounded d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="fw-bold mb-1">AIML Lab Manuals Bundle</h6>
+                                        <small class="text-muted">ZIP - 15.6 MB</small>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="triggerPDF('AIML Lab Manuals ZIP')"><i class="fas fa-download"></i></button>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4">
+                                <div class="p-3 border rounded d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="fw-bold mb-1">No Dues Application Form</h6>
+                                        <small class="text-muted">PDF - 450 KB</small>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="triggerPDF('No Dues Form')"><i class="fas fa-download"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 12. NOTIFICATIONS SECTION -->
+                <section id="notifications-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-3"><i class="fas fa-bell me-2"></i>Official Announcement Stream</h4>
+                        <p class="text-secondary small mb-4">Read circulars and alerts issued by college authorities and department heads.</p>
+                        <div id="full-notifications-list">
+                            <!-- Dynamic Notifications -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 13. SETTINGS SECTION -->
+                <section id="settings-sec" class="dashboard-section d-none">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="fw-bold text-primary mb-4"><i class="fas fa-cog me-2"></i>Account Settings & Configuration</h4>
+                        
+                        <div class="row g-4">
+                            <!-- Password Change Card -->
+                            <div class="col-md-12">
+                                <div class="p-4 border rounded h-100">
+                                    <h5 class="fw-bold mb-3"><i class="fas fa-key text-danger me-2"></i>Change ERP Password</h5>
+                                    <form id="changePasswordForm" onsubmit="handleChangePassword(event)">
+                                        <!-- Hidden username field for Chrome Password Manager auto-save -->
+                                        <input type="text" id="pwdUsername" name="username" style="display: none;" autocomplete="username">
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-semibold text-secondary">New Password</label>
+                                            <input type="password" id="newPassword" class="form-control" placeholder="Enter new password" required autocomplete="new-password">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-semibold text-secondary">Confirm New Password</label>
+                                            <input type="password" id="confirmPassword" class="form-control" placeholder="Re-type new password" required autocomplete="new-password">
+                                        </div>
+                                        <button type="submit" class="btn btn-danger w-100 py-2">
+                                            <i class="fas fa-save me-1"></i> Update Password
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- ERP Page Footer -->
+            <footer>
+                <p class="mb-0">© 2026 NRI Institute of Technology | AIML Department ERP Portal</p>
+                <p class="text-muted small mt-1">Designed & Maintained for Academic Review. Powered by Antigravity OS.</p>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Document Viewer Modal -->
+    <div class="modal fade" id="pdfViewerModal" tabindex="-1" aria-labelledby="pdfViewerModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content glass-panel" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.3);">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-primary" id="pdfViewerModalLabel">Document Viewer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3 bg-light p-2 rounded">
+                        <span class="small text-muted"><i class="fas fa-file-alt me-1 text-primary"></i> Document Reader</span>
+                        <button type="button" id="modalDownloadBtn" class="btn btn-sm btn-success px-3" style="display: none;" onclick="downloadActivePDF()"><i class="fas fa-download me-1"></i>Download File</button>
+                    </div>
+                    <div id="pdfViewerContent" class="p-4 border rounded bg-white text-dark shadow-inner overflow-auto" style="max-height: 450px; font-family: 'Courier New', Courier, monospace; font-size: 0.9rem;">
+                        <!-- Simulated Document Pages -->
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Close Reader</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Weekly Timetable Modal -->
+    <div class="modal fade" id="weeklyTimetableModal" tabindex="-1" aria-labelledby="weeklyTimetableModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content glass-panel" style="background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.3);">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-primary" id="weeklyTimetableModalLabel"><i class="fas fa-table me-2"></i>Weekly Class Timetable</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span id="student-timetable-class-label" class="fw-bold text-secondary text-uppercase">3rd Year - Semester II</span>
+                        <span class="badge bg-success">Active Schedule</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-custom align-middle bg-white">
+                            <thead>
+                                <tr class="text-center bg-primary text-white">
+                                    <th style="width: 120px; font-weight: 600; vertical-align: middle;" rowspan="2">Day</th>
+                                    <th style="font-weight: 600;">1</th>
+                                    <th style="font-weight: 600;">2</th>
+                                    <th style="width: 40px; font-weight: 600; vertical-align: middle; background: rgba(0,0,0,0.08);" rowspan="2">B<br>R<br>E<br>A<br>K</th>
+                                    <th style="font-weight: 600;">3</th>
+                                    <th style="font-weight: 600;">4</th>
+                                    <th style="width: 40px; font-weight: 600; vertical-align: middle; background: rgba(0,0,0,0.08);" rowspan="2">L<br>U<br>N<br>C<br>H</th>
+                                    <th style="font-weight: 600;">5</th>
+                                    <th style="font-weight: 600;">6</th>
+                                    <th style="width: 40px; font-weight: 600; vertical-align: middle; background: rgba(0,0,0,0.08);" rowspan="2">B<br>R<br>E<br>A<br>K</th>
+                                    <th style="font-weight: 600;">7</th>
+                                    <th style="font-weight: 600;">8</th>
+                                </tr>
+                                <tr class="text-center bg-primary text-white" style="font-size: 0.75rem;">
+                                    <th>9:00-9:50</th>
+                                    <th>9:50-10:40</th>
+                                    <th>10:50-11:40</th>
+                                    <th>11:40-12:30</th>
+                                    <th>1:10-2:00</th>
+                                    <th>2:00-2:50</th>
+                                    <th>3:00-3:40</th>
+                                    <th>3:40-4:20</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-timetable-grid-tbody" class="text-center">
+                                <!-- Dynamic rows for Monday to Saturday -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Semester Grades Details Modal -->
+    <div class="modal fade" id="semesterGradesModal" tabindex="-1" aria-labelledby="semesterGradesModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content glass-panel" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.3);">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-primary" id="semesterGradesModalLabel">Semester Subject Grades</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th class="text-center">Internal</th>
+                                    <th class="text-center">External</th>
+                                    <th class="text-center">Total</th>
+                                    <th class="text-center">Grade</th>
+                                    <th class="text-center">Credits</th>
+                                </tr>
+                            </thead>
+                            <tbody id="semesterGradesTableBody">
+                                <!-- Dynamic Grades -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Common Core Logic -->
+    <script src="script.js?v=17"></script>
+    <!-- Local Page Logic -->
+    <script>
+        // Check Student Role Access
+        const session = checkAccess("student");
+
+        document.addEventListener("DOMContentLoaded", () => {
+            if (!session) return;
+            initTheme();
+            initNavigation();
+            
+            // Register Tab Navigation Switcher
+            const menuItems = document.querySelectorAll(".sidebar-menu li[data-section]");
+            const sections = document.querySelectorAll(".dashboard-section");
+
+            menuItems.forEach(item => {
+                item.addEventListener("click", () => {
+                    // Update active class on Sidebar
+                    menuItems.forEach(mi => mi.classList.remove("active"));
+                    item.classList.add("active");
+
+                    // Hide all sections and show active section
+                    const targetSecId = item.getAttribute("data-section");
+                    sections.forEach(sec => {
+                        sec.classList.add("d-none");
+                        sec.classList.remove("active-section");
+                    });
+                    
+                    const activeSec = document.getElementById(targetSecId);
+                    if (activeSec) {
+                        activeSec.classList.remove("d-none");
+                        activeSec.classList.add("active-section");
+                    }
+
+                    // Auto-close sidebar on mobile after tapping option
+                    const sidebar = document.getElementById("sidebar");
+                    if (sidebar) {
+                        sidebar.classList.remove("active");
+                    }
+
+                    // Synchronize bottom nav active state
+                    const bottomNavs = document.querySelectorAll('.bottom-nav-item');
+                    bottomNavs.forEach(nav => {
+                        const onclickAttr = nav.getAttribute('onclick') || '';
+                        if (onclickAttr.includes(targetSecId)) {
+                            bottomNavs.forEach(n => n.classList.remove('active'));
+                            nav.classList.add('active');
+                        }
+                    });
+                });
+            });
+
+            // Set hidden username for Chrome Passwords
+            const usernameInput = document.getElementById("pwdUsername");
+            if (usernameInput) usernameInput.value = session.id;
+
+            // Theme Toggle Button listener
+            const themeBtn = document.querySelector(".theme-toggle-btn");
+            if (themeBtn) {
+                themeBtn.addEventListener("click", toggleTheme);
+            }
+
+            // Highlight active theme color button in settings
+            updateThemeSelectorActive(localStorage.getItem("NRI_PORTAL_SCHEME") || session.role);
+
+            // Load and Render Data
+            renderStudentDashboard();
+        });
+
+        // Change Password Handler
+        async function handleChangePassword(event) {
+            event.preventDefault();
+            const newPwd = document.getElementById("newPassword").value;
+            const confirmPwd = document.getElementById("confirmPassword").value;
+            
+            if (newPwd !== confirmPwd) {
+                showToast("Passwords do not match!", "error");
+                return;
+            }
+            if (newPwd.length < 6) {
+                showToast("Password must be at least 6 characters long.", "warning");
+                return;
+            }
+
+            const success = await db_updatePassword("student", session.id, newPwd);
+            if (success) {
+                showToast("Password updated successfully! Saved to your device.", "success");
+                document.getElementById("newPassword").value = "";
+                document.getElementById("confirmPassword").value = "";
+            } else {
+                showToast("Failed to update password. Try again.", "error");
+            }
+        }
+
+        // Search feature inside dashboard
+        function handleSearch(query) {
+            query = query.toLowerCase().trim();
+            if (!query) {
+                // Return elements back to visible if search empty
+                document.querySelectorAll(".searchable-card").forEach(el => el.classList.remove("d-none"));
+                return;
+            }
+            
+            // Look into active notes/syllabus cards and hide unmatched
+            document.querySelectorAll(".searchable-card").forEach(el => {
+                const text = el.innerText.toLowerCase();
+                if (text.includes(query)) {
+                    el.classList.remove("d-none");
+                } else {
+                    el.classList.add("d-none");
+                }
+            });
+        }
+
+        // Simulates PDF download triggers (Changed to Viewer)
+        function triggerPDF(docName) {
+            viewPDF(null, docName);
+        }
+
+        let activePDFData = null;
+        let activePDFName = "";
+
+        // View PDF without download helper
+        async function viewPDF(noteId, docName) {
+            document.getElementById("pdfViewerModalLabel").textContent = docName;
+            const contentBox = document.getElementById("pdfViewerContent");
+            const dlBtn = document.getElementById("modalDownloadBtn");
+            if (dlBtn) dlBtn.style.display = "none";
+            
+            // Show dynamic loading spinner
+            contentBox.innerHTML = `
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary mb-3" role="status"></div>
+                    <p class="text-muted">Downloading lecture notes from cloud database...</p>
+                </div>`;
+            
+            const noteModal = new bootstrap.Modal(document.getElementById("pdfViewerModal"));
+            noteModal.show();
+            
+            let pdfData = null;
+            if (noteId) {
+                pdfData = await db_getNoteContent(noteId, docName);
+            } else {
+                pdfData = localStorage.getItem(`pdf_content_${docName}`);
+            }
+            
+            if (pdfData) {
+                activePDFData = pdfData;
+                activePDFName = docName;
+                if (dlBtn) dlBtn.style.display = "inline-flex";
+                contentBox.innerHTML = `
+                    <div style="height: 600px; width: 100%;">
+                        <object data="${pdfData}" type="application/pdf" width="100%" height="100%">
+                            <embed src="${pdfData}" type="application/pdf" width="100%" height="100%" />
+                            <p class="text-center p-4">Your browser does not support inline PDFs. <a href="${pdfData}" download="${docName}.pdf" class="btn btn-primary mt-2">Download PDF</a></p>
+                        </object>
+                    </div>`;
+                return;
+            }
+            
+            let text = "";
+            if (docName.toLowerCase().includes("syllabus")) {
+                text = `
+========================================================================
+NRI INSTITUTE OF TECHNOLOGY - AUTONOMOUS (${window.currentStudentRegulation || 'R20'} REGULATION)
+DEPARTMENT OF ARTIFICIAL INTELLIGENCE & MACHINE LEARNING
+========================================================================
+
+SUBJECT COURSE OUTLINE: DEEP LEARNING (CS3101) & NLP (CS3102)
+
+UNIT - I: INTRODUCTION TO NEURAL NETWORKS
+History of Neural Networks, Biological Neuron vs. Artificial Neuron,
+Perceptron learning rule, Activation Functions (Sigmoid, Tanh, ReLU),
+Multi-layer Perceptron (MLP) architecture, Backpropagation algorithm.
+
+UNIT - II: CONVOLUTIONAL NEURAL NETWORKS (CNN)
+Spatial features concept, Convolution operation, Padding and Stride,
+Pooling layers (Max pooling, Average pooling), VGG, ResNet architectures,
+Applications of CNN in Image classification and object detection.
+
+UNIT - III: RECURRENT NEURAL NETWORKS (RNN) & LSTM
+Sequential data modeling, Recurrent networks, Vanishing & Exploding Gradients,
+Long Short-Term Memory (LSTM) cells, Gated Recurrent Units (GRU),
+Applications in time-series forecasting.
+
+UNIT - IV: NATURAL LANGUAGE PROCESSING (NLP) CORE
+Tokenization, Stemming, Lemmatization, Stop-word removal, POS tagging,
+TF-IDF vectorization, Word2Vec, GloVe word embeddings, Sequence to Sequence.
+
+========================================================================
+Page 1 of 5 - Official Academic Syllabus Preview (Read-Only)
+========================================================================
+                `;
+            } else if (docName.toLowerCase().includes("timetable")) {
+                text = `
+========================================================================
+NRI INSTITUTE OF TECHNOLOGY - AIML DEPT CLASS TIMETABLE
+========================================================================
+DAY    | Period 1 | Period 2 | Period 3 | Period 4 | Period 5 | Period 6 
+-------+----------+----------+----------+----------+----------+----------
+MON    | DL       | RL       | NLP      | Library  | DL Lab   | DL Lab   
+TUE    | RL       | NLP      | AI Ethics| Sports   | NLP Lab  | NLP Lab  
+WED    | DL       | AI Ethics| Cloud    | Seminar  | Cloud Lab| Cloud Lab
+THU    | NLP      | DL       | RL       | Mentoring| DL Lab   | DL Lab   
+FRI    | AI Ethics| Cloud    | NLP      | Placement| Cloud Lab| Cloud Lab
+
+Timings:
+Period 1: 09:00 AM - 09:50 AM  | Period 4: 11:50 AM - 12:40 PM
+Period 2: 09:50 AM - 10:40 AM  | Period 5: 01:30 PM - 02:20 PM
+Period 3: 11:00 AM - 11:50 AM  | Period 6: 02:20 PM - 03:10 PM
+
+========================================================================
+Approved by: Head of Department (AIML) - Read-Only Viewer Mode
+========================================================================
+                `;
+            } else if (docName.toLowerCase().includes("calendar")) {
+                text = `
+========================================================================
+NRI INSTITUTE OF TECHNOLOGY - ACADEMIC CALENDAR (2026-27)
+========================================================================
+- Aug 04, 2026: Commencement of Classwork for Semester II
+- Aug 20, 2026: Parent-Teacher Meeting (PTM)
+- Sep 10, 2026: Mid-Term Examinations - I (Units 1 & 2)
+- Oct 15, 2026: National AI Symposium 'AURA-26'
+- Nov 20, 2026: Mid-Term Examinations - II (Units 3, 4 & 5)
+- Dec 05, 2026: Semester End Practical Exams
+- Dec 12, 2026: Semester End Theory Exams
+
+Note:
+1. 75% attendance is compulsory for appearing in end exams.
+2. Shortage up to 65% is condonable on medical grounds with fee.
+
+========================================================================
+Office of the Dean Academics - Read-Only Viewer Mode
+========================================================================
+                `;
+            } else if (docName.toLowerCase().includes("assignment")) {
+                text = `
+========================================================================
+STUDENT ASSIGNMENT SUBMISSION PREVIEW
+========================================================================
+STUDENT NAME: Rahul Sharma (21IT05A1)
+COURSE: B.Tech AIML IIIrd Year
+ASSIGNMENT TOPIC: Deep Learning LSTM Implementation from Scratch
+
+DESCRIPTION:
+We implement a Long Short-Term Memory (LSTM) cell forward pass calculations.
+The cell state is modified by:
+- Forget gate: f_t = sigmoid(W_f * [h_{t-1}, x_t] + b_f)
+- Input gate: i_t = sigmoid(W_i * [h_{t-1}, x_t] + b_i)
+- Candidate cell state: C~_t = tanh(W_c * [h_{t-1}, x_t] + b_c)
+- New cell state: C_t = f_t * C_{t-1} + i_t * C~_t
+- Output gate: o_t = sigmoid(W_o * [h_{t-1}, x_t] + b_o)
+- Hidden state: h_t = o_t * tanh(C_t)
+
+STATUS: GRADED (5 / 5 Marks)
+FACULTY REMARKS: "Excellent implementation with proper matrix derivations."
+========================================================================
+                `;
+            } else {
+                text = `
+========================================================================
+NRI LECTURE SLIDES / STUDY MATERIAL PREVIEW
+========================================================================
+Document: ${docName}
+Branch: AIML - B.Tech (Autonomous)
+
+Summary of uploaded slides:
+1. Introduction & key definitions of the topic.
+2. Primary equations and mathematical formulations.
+3. Code samples, algorithm pseudocode, and configurations.
+4. Review questions and exam preparation questions.
+
+* This lecture note is for student self-study purposes only. *
+========================================================================
+                `;
+            }
+            
+            contentBox.innerHTML = `<pre style="white-space: pre-wrap; font-family: monospace;">${text.trim()}</pre>`;
+            
+            // Allow downloading the text outline as a .txt file
+            activePDFData = "data:text/plain;charset=utf-8," + encodeURIComponent(text);
+            activePDFName = docName.toLowerCase().endsWith(".txt") ? docName : `${docName}.txt`;
+            if (dlBtn) dlBtn.style.display = "inline-flex";
+
+            const documentModal = new bootstrap.Modal(document.getElementById("pdfViewerModal"));
+            documentModal.show();
+        }
+
+        function downloadActivePDF() {
+            if (!activePDFData) {
+                showToast("No active PDF data available to download.", "error");
+                return;
+            }
+            try {
+                if (activePDFData.startsWith("data:text/plain")) {
+                    const decodedText = decodeURIComponent(activePDFData.split(",")[1]);
+                    const blob = new Blob([decodedText], { type: "text/plain;charset=utf-8" });
+                    const link = document.createElement("a");
+                    link.href = URL.createObjectURL(blob);
+                    link.download = activePDFName;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    showToast(`Downloaded ${activePDFName} successfully!`, "success");
+                    return;
+                }
+                
+                let base64String = activePDFData;
+                if (base64String.startsWith("data:")) {
+                    base64String = base64String.split(",")[1];
+                }
+                
+                const byteCharacters = atob(base64String);
+                const byteNumbers = new Array(byteCharacters.length);
+                for (let i = 0; i < byteCharacters.length; i++) {
+                    byteNumbers[i] = byteCharacters.charCodeAt(i);
+                }
+                const byteArray = new Uint8Array(byteNumbers);
+                const blob = new Blob([byteArray], { type: "application/pdf" });
+                
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = activePDFName.toLowerCase().endsWith(".pdf") ? activePDFName : `${activePDFName}.pdf`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast(`Downloaded ${activePDFName} successfully!`, "success");
+            } catch (err) {
+                console.error("Error downloading document:", err);
+                showToast("Failed to download file to device.", "error");
+            }
+        }
+
+        // Show Weekly Timetable Grid Modal
+        async function showWeeklyTimetableModal() {
+            const label = document.getElementById("student-timetable-class-label");
+            const tbody = document.getElementById("student-timetable-grid-tbody");
+            const stud = await db_getStudent(session.id);
+            if (!stud) return;
+
+            if (label) {
+                label.textContent = `${stud.year} - ${getFriendlySemester(stud.semester)}`;
+            }
+
+            const timetable = await db_getTimetable(stud.year, stud.semester);
+            if (tbody && timetable) {
+                tbody.innerHTML = "";
+                const days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+                days.forEach(day => {
+                    const periods = timetable[day] || ["Free", "Free", "Free", "Free", "Free", "Free", "Free", "Free"];
+                    
+                    let cellsHtml = "";
+                    periods.forEach((period, idx) => {
+                        const isLab = period.toLowerCase().includes("lab");
+                        cellsHtml += `
+                            <td class="${isLab ? 'bg-light text-primary fw-bold' : ''}" style="font-size:0.85rem; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                ${period}
+                            </td>
+                        `;
+                        // Insert Break or Lunch column spaces to align with headers
+                        if (idx === 1) {
+                            cellsHtml += `<td class="bg-light text-center text-muted fw-bold" style="font-size: 0.65rem; writing-mode: vertical-lr; text-orientation: mixed; padding: 2px 4px; background: rgba(0,0,0,0.02) !important;">BREAK</td>`;
+                        } else if (idx === 3) {
+                            cellsHtml += `<td class="bg-light text-center text-muted fw-bold" style="font-size: 0.65rem; writing-mode: vertical-lr; text-orientation: mixed; padding: 2px 4px; background: rgba(0,0,0,0.02) !important;">LUNCH</td>`;
+                        } else if (idx === 5) {
+                            cellsHtml += `<td class="bg-light text-center text-muted fw-bold" style="font-size: 0.65rem; writing-mode: vertical-lr; text-orientation: mixed; padding: 2px 4px; background: rgba(0,0,0,0.02) !important;">BREAK</td>`;
+                        }
+                    });
+                    
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="text-center fw-bold text-secondary text-capitalize py-3" style="font-size:0.9rem;">${day}</td>
+                            ${cellsHtml}
+                        </tr>
+                    `;
+                });
+            }
+
+            const timetableModal = new bootstrap.Modal(document.getElementById("weeklyTimetableModal"));
+            timetableModal.show();
+        }
+
+        // View semester grades details
+        async function viewSemesterGrades(semName) {
+            const tbody = document.getElementById("semesterGradesTableBody");
+            document.getElementById("semesterGradesModalLabel").textContent = `${semName} Subject-wise Marks`;
+            
+            if (tbody) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-3"><div class="spinner-border spinner-border-sm text-primary" role="status"></div> Loading course records...</td></tr>';
+            }
+
+            const gradesModal = new bootstrap.Modal(document.getElementById("semesterGradesModal"));
+            gradesModal.show();
+
+            const roll = session.id;
+            const marks = await db_getSemesterMarks(roll, semName);
+            
+            if (tbody) {
+                tbody.innerHTML = "";
+                if (marks && marks.length > 0) {
+                    marks.forEach(row => {
+                        const isPass = row.grade !== 'F';
+                        tbody.innerHTML += `
+                            <tr>
+                                <td class="fw-medium">${row.name} <span class="badge bg-secondary-subtle text-secondary ms-2">${row.code}</span></td>
+                                <td class="text-center">${row.internal}</td>
+                                <td class="text-center">${row.external}</td>
+                                <td class="text-center fw-bold text-primary">${row.total}</td>
+                                <td class="text-center"><span class="badge ${isPass ? 'bg-success' : 'bg-danger'}">${row.grade}</span></td>
+                                <td class="text-center">${row.credits}</td>
+                            </tr>
+                        `;
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No records found.</td></tr>';
+                }
+            }
+        }
+
+        async function renderStudentDashboard() {
+            const stud = await db_getStudent(session.id);
+            if (!stud) return;
+
+            const regTitle = document.getElementById("student-regulation-title");
+            if (regTitle) {
+                regTitle.textContent = `JNTUK ${stud.regulation || 'R20'} Regulations`;
+            }
+            window.currentStudentRegulation = stud.regulation || 'R20';
+
+            // 1. Overall stats cards
+            document.getElementById("stat-attendance").textContent = stud.attendance + "%";
+            document.getElementById("stat-semester").textContent = getFriendlySemester(stud.semester);
+            document.getElementById("stat-cgpa").textContent = stud.cgpa.toFixed(2);
+            document.getElementById("stat-fee").textContent = stud.feeStatus;
+
+            // 2. Attendance Progress Ring
+            const ring = document.getElementById("attendanceProgressRing");
+            const attendanceText = document.getElementById("attendanceText");
+            if (ring && attendanceText) {
+                const pct = stud.attendance;
+                const r = ring.r.baseVal.value;
+                const circ = 2 * Math.PI * r;
+                const offset = circ - (pct / 100) * circ;
+                ring.style.strokeDashoffset = offset;
+                attendanceText.textContent = pct + "%";
+                if (pct < 75) ring.style.stroke = "var(--danger)";
+                else if (pct < 85) ring.style.stroke = "var(--warning)";
+                else ring.style.stroke = "var(--success)";
+            }
+
+            // 3. Render Today's Class Schedule
+            const timetable = await db_getTimetable(stud.year, stud.semester);
+            const scheduleGrid = document.getElementById("today-schedule-grid");
+            const dayText = document.getElementById("today-day-text");
+            if (scheduleGrid && timetable) {
+                scheduleGrid.innerHTML = "";
+                const daysOfWeek = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+                const currentDayIndex = new Date().getDay();
+                let dayName = daysOfWeek[currentDayIndex];
+                if (dayName === "sunday") dayName = "monday"; // Fallback to Monday on Sunday
+                
+                if (dayText) {
+                    dayText.textContent = dayName;
+                }
+
+                const todayList = timetable[dayName] || [];
+                todayList.forEach((period, idx) => {
+                    const col = document.createElement("div");
+                    col.className = "col-6 col-md-3 col-lg-3 text-center mb-2";
+                    const isLab = period.toLowerCase().includes("lab");
+                    col.innerHTML = `
+                        <div class="timetable-period ${isLab ? 'lab' : ''} border rounded p-2 bg-white-50 shadow-sm h-100 d-flex flex-column justify-content-between">
+                            <span class="d-block small text-primary fw-semibold">Period ${idx + 1}</span>
+                            <strong class="small d-block text-truncate mt-1 text-dark" title="${period}">${period}</strong>
+                            <small class="text-muted mt-1" style="font-size: 0.7rem;"><i class="far fa-clock me-1"></i>${getPeriodTime(idx)}</small>
+                        </div>
+                    `;
+                    scheduleGrid.appendChild(col);
+                });
+            }
+
+            // 4. Render Notifications lists
+            const rawNotifications = await db_getNotifications();
+            
+            // Deduplicate notifications by Title and Content
+            const notifications = [];
+            const seenNotifs = new Set();
+            rawNotifications.forEach(notif => {
+                const uniqueKey = `${notif.title.toLowerCase().trim()}_${notif.content.toLowerCase().trim()}`;
+                if (!seenNotifs.has(uniqueKey)) {
+                    seenNotifs.add(uniqueKey);
+                    notifications.push(notif);
+                }
+            });
+
+            const accord = document.getElementById("notifAccordion");
+            const fullNotifList = document.getElementById("full-notifications-list");
+            const headerNotifList = document.getElementById("headerNotifList");
+            const dashboardNotifCount = document.getElementById("dashboard-notif-count");
+            
+            if (accord) accord.innerHTML = "";
+            if (fullNotifList) fullNotifList.innerHTML = "";
+            if (headerNotifList) headerNotifList.innerHTML = `
+                <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-primary">Department Notifications</span>
+                    <span class="badge bg-danger rounded-pill">${notifications.length}</span>
+                </div>
+            `;
+            if (dashboardNotifCount) dashboardNotifCount.textContent = notifications.length + " Circulars";
+
+            notifications.forEach((notif, index) => {
+                if (accord) {
+                    accord.innerHTML += `
+                        <div class="accordion-item border-bottom bg-transparent">
+                            <h2 class="accordion-header" id="flush-heading${notif.id}">
+                                <button class="accordion-button collapsed bg-transparent text-primary fw-semibold px-2 py-3" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapse${notif.id}" aria-expanded="false" aria-controls="flush-collapse${notif.id}">
+                                    <div class="d-flex justify-content-between align-items-center w-100 pe-3">
+                                        <span>${notif.title}</span>
+                                        <small class="text-muted" style="font-size: 0.725rem;">${notif.date}</small>
+                                    </div>
+                                </button>
+                            </h2>
+                            <div id="flush-collapse${notif.id}" class="accordion-collapse collapse" aria-labelledby="flush-heading${notif.id}" data-bs-parent="#notifAccordion">
+                                <div class="accordion-body px-2 pb-3 text-secondary" style="font-size: 0.875rem;">
+                                    ${notif.content}
+                                    <div class="mt-2 text-end text-muted font-monospace" style="font-size: 0.75rem;">- Sent by ${notif.sender}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+                if (fullNotifList) {
+                    fullNotifList.innerHTML += `
+                        <div class="p-3 border rounded mb-3 bg-white-50" style="background: rgba(255, 255, 255, 0.25)">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="fw-bold mb-0 text-primary">${notif.title}</h6>
+                                <span class="text-muted small">${notif.date}</span>
+                            </div>
+                            <p class="mb-2 text-secondary small">${notif.content}</p>
+                            <div class="small text-muted font-monospace text-end">Origin: ${notif.sender}</div>
+                        </div>
+                    `;
+                }
+                if (headerNotifList && index < 3) {
+                    const notifLink = document.createElement("a");
+                    notifLink.href = "javascript:void(0)";
+                    notifLink.className = "notif-item";
+                    let colClass = "bg-primary-subtle text-primary";
+                    if (index === 1) colClass = "bg-warning-subtle text-warning";
+                    if (index === 2) colClass = "bg-danger-subtle text-danger";
+                    notifLink.innerHTML = `
+                        <div class="notif-icon ${colClass}"><i class="fas fa-bell"></i></div>
+                        <div>
+                            <div class="small fw-semibold text-truncate" style="max-width:200px;">${notif.title}</div>
+                            <span class="text-muted" style="font-size: 0.7rem;">${notif.date}</span>
+                        </div>
+                    `;
+                    notifLink.addEventListener("click", () => {
+                        document.querySelector('[data-section="notifications-sec"]').click();
+                    });
+                    headerNotifList.appendChild(notifLink);
+                }
+            });
+
+            // 5. Attendance Ledger Table
+            const attTable = document.getElementById("attendance-table-body");
+            const attMobile = document.getElementById("attendance-mobile-list");
+            if (stud.subjectAttendance) {
+                const row = stud.subjectAttendance.find(sub => sub.code === 'DAILY') || { conducted: 0, attended: 0, percent: 0 };
+                const absentDays = Math.max(0, row.conducted - row.attended);
+                const isEligible = row.percent >= 75;
+                if (attTable) {
+                    attTable.innerHTML = `
+                        <tr>
+                            <td><strong>${row.conducted} Days</strong></td>
+                            <td>${row.attended} Days</td>
+                            <td class="text-danger">${absentDays} Days</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress flex-grow-1" style="height: 6px;">
+                                        <div class="progress-bar ${isEligible ? 'bg-primary' : 'bg-danger'}" role="progressbar" style="width: ${row.percent}%"></div>
+                                    </div>
+                                    <strong class="${isEligible ? 'text-primary' : 'text-danger'}">${row.percent}%</strong>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge ${isEligible ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">
+                                    ${isEligible ? 'Eligible' : 'Condonation (Shortage)'}
+                                </span>
+                            </td>
+                        </tr>
+                    `;
+                }
+                if (attMobile) {
+                    attMobile.innerHTML = `
+                        <div class="glass-panel p-3 mb-3 border">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="small text-secondary fw-bold text-uppercase" style="letter-spacing: 0.5px;">Summary Log</span>
+                                <span class="badge ${isEligible ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">
+                                    ${isEligible ? 'Eligible' : 'Condonation (Shortage)'}
+                                </span>
+                            </div>
+                            <div class="row g-2 text-center mb-3">
+                                <div class="col-4 border-end">
+                                    <div class="small text-muted" style="font-size:0.75rem;">Conducted</div>
+                                    <strong class="text-primary fs-6">${row.conducted} Days</strong>
+                                </div>
+                                <div class="col-4 border-end">
+                                    <div class="small text-muted" style="font-size:0.75rem;">Attended</div>
+                                    <strong class="text-success fs-6">${row.attended} Days</strong>
+                                </div>
+                                <div class="col-4">
+                                    <div class="small text-muted" style="font-size:0.75rem;">Absent</div>
+                                    <strong class="text-danger fs-6">${absentDays} Days</strong>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="small text-muted" style="font-size:0.75rem;">Attendance Percentage</span>
+                                    <strong class="${isEligible ? 'text-primary' : 'text-danger'}">${row.percent}%</strong>
+                                </div>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar ${isEligible ? 'bg-primary' : 'bg-danger'}" role="progressbar" style="width: ${row.percent}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            // 6. Internals Marks Table
+            const internalTable = document.getElementById("internals-table-body");
+            const internalMobile = document.getElementById("internals-mobile-list");
+            if (stud.internalMarks) {
+                if (internalTable) internalTable.innerHTML = "";
+                if (internalMobile) internalMobile.innerHTML = "";
+                stud.internalMarks.forEach(row => {
+                    if (internalTable) {
+                        internalTable.innerHTML += `
+                            <tr>
+                                <td class="fw-medium">${row.name}</td>
+                                <td class="text-center">${row.mid1}</td>
+                                <td class="text-center">${row.mid2}</td>
+                                <td class="text-center">${row.assignment}</td>
+                                <td class="text-center fw-bold text-primary">${row.total}</td>
+                            </tr>
+                        `;
+                    }
+                    if (internalMobile) {
+                        internalMobile.innerHTML += `
+                            <div class="glass-panel p-3 mb-3 border">
+                                <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-2">
+                                    <span class="fw-bold text-primary" style="font-size: 0.9rem;">${row.name}</span>
+                                    <span class="badge bg-primary-subtle text-primary fw-bold" style="font-size:0.8rem;">${row.total} / 30</span>
+                                </div>
+                                <div class="row g-2 text-center small">
+                                    <div class="col-4 border-end">
+                                        <div class="text-muted" style="font-size:0.7rem;">Mid-1</div>
+                                        <span class="fw-bold">${row.mid1}</span>
+                                    </div>
+                                    <div class="col-4 border-end">
+                                        <div class="text-muted" style="font-size:0.7rem;">Mid-2</div>
+                                        <span class="fw-bold">${row.mid2}</span>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="text-muted" style="font-size:0.7rem;">Assignment</div>
+                                        <span class="fw-bold">${row.assignment}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+            }
+
+            // 7. Semester Marks Table
+            const semTable = document.getElementById("semresults-table-body");
+            const semMobile = document.getElementById("semresults-mobile-list");
+            if (stud.semesterResults) {
+                if (semTable) semTable.innerHTML = "";
+                if (semMobile) semMobile.innerHTML = "";
+                document.getElementById("sem-cgpa-display").textContent = stud.cgpa.toFixed(2);
+                document.getElementById("sem-credits-display").textContent = stud.credits;
+                stud.semesterResults.forEach(row => {
+                    if (semTable) {
+                        semTable.innerHTML += `
+                            <tr onclick="viewSemesterGrades('${row.sem}')" style="cursor: pointer;" title="Click to view subject grades">
+                                <td class="fw-semibold text-primary"><i class="fas fa-search-plus me-2 text-muted small"></i>${row.sem}</td>
+                                <td class="text-center fw-bold text-primary">${row.sgpa.toFixed(2)}</td>
+                                <td class="text-center"><span class="badge bg-success-subtle text-success">${row.result}</span></td>
+                            </tr>
+                        `;
+                    }
+                    if (semMobile) {
+                        semMobile.innerHTML += `
+                            <div class="glass-panel p-3 mb-2 border card-interactive" onclick="viewSemesterGrades('${row.sem}')" style="cursor: pointer;">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="fw-bold text-primary mb-1"><i class="fas fa-search-plus me-2 text-muted small"></i>${row.sem}</h6>
+                                        <span class="badge bg-success-subtle text-success">${row.result}</span>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="small text-muted" style="font-size:0.7rem;">SGPA</div>
+                                        <h4 class="fw-bold text-primary mb-0">${row.sgpa.toFixed(2)}</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+            }
+
+            // 8. Lab Marks Table
+            const labTable = document.getElementById("labmarks-table-body");
+            const labMobile = document.getElementById("labmarks-mobile-list");
+            if (stud.labMarks) {
+                if (labTable) labTable.innerHTML = "";
+                if (labMobile) labMobile.innerHTML = "";
+                stud.labMarks.forEach(row => {
+                    if (labTable) {
+                        labTable.innerHTML += `
+                            <tr>
+                                <td class="fw-medium">${row.name}</td>
+                                <td class="text-center">${row.internal}</td>
+                                <td class="text-center">${row.external}</td>
+                                <td class="text-center fw-bold text-primary">${row.total}</td>
+                            </tr>
+                        `;
+                    }
+                    if (labMobile) {
+                        labMobile.innerHTML += `
+                            <div class="glass-panel p-3 mb-3 border">
+                                <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-2">
+                                    <span class="fw-bold text-primary" style="font-size: 0.9rem;">${row.name}</span>
+                                    <span class="badge bg-info-subtle text-info fw-bold">${row.total} / 75</span>
+                                </div>
+                                <div class="row g-2 text-center small">
+                                    <div class="col-6 border-end">
+                                        <div class="text-muted" style="font-size:0.7rem;">Internal</div>
+                                        <span class="fw-bold">${row.internal} / 25</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="text-muted" style="font-size:0.7rem;">External</div>
+                                        <span class="fw-bold">${row.external} / 50</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+            }
+
+            // 9. Syllabus List
+            const syllabusGrid = document.getElementById("syllabus-grid");
+            const syllabusList = await db_getSyllabus();
+            if (syllabusGrid && syllabusList) {
+                syllabusGrid.innerHTML = "";
+                syllabusList.forEach(syl => {
+                    syllabusGrid.innerHTML += `
+                        <div class="col-md-6 col-lg-4 searchable-card">
+                            <div class="p-3 border rounded d-flex flex-column h-100 justify-content-between bg-white-50">
+                                <div>
+                                    <div class="badge bg-primary-subtle text-primary mb-2">${syl.code}</div>
+                                    <h6 class="fw-bold mb-3">${syl.subject}</h6>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-sm btn-primary w-100" onclick="viewPDF('${syl.subject}')"><i class="fas fa-eye me-1"></i>View PDF</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            // 10. Notes List
+            const notesGrid = document.getElementById("class-notes-grid");
+            const notesList = await db_getNotes();
+            
+            function semestersMatch(sem1, sem2) {
+                if (!sem1 || !sem2) return false;
+                return getFriendlySemester(sem1) === getFriendlySemester(sem2);
+            }
+
+            if (notesGrid && notesList) {
+                notesGrid.innerHTML = "";
+                
+                // Deduplicate notes by Title & Subject
+                const uniqueNotes = [];
+                const seenNotes = new Set();
+                notesList.forEach(note => {
+                    const uniqueKey = `${note.subject.toLowerCase().trim()}_${note.title.toLowerCase().trim()}`;
+                    if (!seenNotes.has(uniqueKey)) {
+                        seenNotes.add(uniqueKey);
+                        uniqueNotes.push(note);
+                    }
+                });
+
+                const filteredNotes = uniqueNotes.filter(note => {
+                    if (!note.year || !note.semester) return true; // Legacy support
+                    return note.year === stud.year && semestersMatch(note.semester, stud.semester);
+                });                
+                filteredNotes.forEach(note => {
+                    notesGrid.innerHTML += `
+                        <div class="col-md-6 col-lg-4 searchable-card">
+                            <div class="p-3 border rounded d-flex flex-column h-100 justify-content-between bg-white-50">
+                                <div>
+                                    <div class="badge bg-cyan-subtle text-cyan mb-2" style="color:var(--info); background:rgba(6,182,212,0.1);">${note.subject}</div>
+                                    <h6 class="fw-bold mb-1">${note.title}</h6>
+                                    <small class="text-muted d-block mb-3">Uploaded: ${note.date}</small>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-sm btn-primary w-100" onclick="viewPDF(${note.id}, '${note.title}')"><i class="fas fa-file-alt me-1"></i>Read Notes</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            // 11. Timeline / Academic Calendar
+            const calendarTimeline = document.getElementById("calendar-timeline");
+            const calendarList = await db_getCalendar();
+            if (calendarTimeline && calendarList) {
+                calendarTimeline.innerHTML = "";
+                calendarList.forEach(cal => {
+                    let typeClass = "";
+                    if (cal.type === "meeting") typeClass = "timeline-warning";
+                    if (cal.type === "exam") typeClass = "timeline-success";
+                    
+                    calendarTimeline.innerHTML += `
+                        <div class="timeline-item ${typeClass} searchable-card">
+                            <div class="fw-semibold text-primary" style="font-size:0.825rem;">${cal.date}</div>
+                            <h6 class="fw-bold mb-1 mt-1">${cal.event}</h6>
+                            <small class="text-muted font-monospace text-uppercase" style="font-size:0.675rem;">Category: ${cal.type}</small>
+                        </div>
+                    `;
+                });
+            }
+
+            // 12. Full timetable grids (Class and Labs)
+            const classGrid = document.getElementById("class-timetable-grid");
+            const labGrid = document.getElementById("lab-timetable-grid");
+            const targetSem = window.studentTimetableSemester || getFriendlySemester(stud.semester);
+            const fullTimetable = await db_getTimetable(stud.year, targetSem);
+
+            // Synchronize toggle buttons highlights
+            const btn1 = document.getElementById("btn-sem-toggle-1");
+            const btn2 = document.getElementById("btn-sem-toggle-2");
+            if (btn1 && btn2) {
+                if (targetSem === "Semester I") {
+                    btn1.classList.add("active");
+                    btn2.classList.remove("active");
+                } else {
+                    btn1.classList.remove("active");
+                    btn2.classList.add("active");
+                }
+            }
+
+            if (classGrid && labGrid && fullTimetable) {
+                classGrid.innerHTML = "";
+                labGrid.innerHTML = "";
+                const days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+
+                days.forEach(day => {
+                    let classPeriodsHtml = "";
+                    const dayPeriods = fullTimetable[day] || [];
+                    dayPeriods.forEach((period, pIdx) => {
+                        const isLab = period.toLowerCase().includes("lab");
+                        if (!isLab) {
+                            classPeriodsHtml += `
+                                <div class="timetable-period">
+                                    <strong class="d-block text-truncate" title="${period}">${period}</strong>
+                                    <small class="text-muted">${getPeriodTime(pIdx)}</small>
+                                </div>
+                            `;
+                        }
+                    });
+                    classGrid.innerHTML += `
+                        <div class="glass-panel timetable-day-card">
+                            <h6 class="fw-bold text-primary text-uppercase mb-3">${day.substring(0,3)}</h6>
+                            ${classPeriodsHtml || '<div class="text-muted small py-3">No Classes</div>'}
+                        </div>
+                    `;
+
+                    let labPeriodsHtml = "";
+                    dayPeriods.forEach((period, pIdx) => {
+                        const isLab = period.toLowerCase().includes("lab");
+                        if (isLab) {
+                            labPeriodsHtml += `
+                                <div class="timetable-period lab">
+                                    <strong class="d-block text-truncate" title="${period}">${period}</strong>
+                                    <small class="text-muted">${getPeriodTime(pIdx)}</small>
+                                </div>
+                            `;
+                        }
+                    });
+                    labGrid.innerHTML += `
+                        <div class="glass-panel timetable-day-card">
+                            <h6 class="fw-bold text-info text-uppercase mb-3">${day.substring(0,3)}</h6>
+                            ${labPeriodsHtml || '<div class="text-muted small py-3">No Laboratory</div>'}
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        // Return period timings
+        function getPeriodTime(index) {
+            const times = [
+                "09:00 AM - 09:50 AM",
+                "09:50 AM - 10:40 AM",
+                "10:50 AM - 11:40 AM",
+                "11:40 AM - 12:30 PM",
+                "01:10 PM - 02:00 PM",
+                "02:00 PM - 02:50 PM",
+                "03:00 PM - 03:40 PM",
+                "03:40 PM - 04:20 PM"
+            ];
+            return times[index] || "";
+        }
+    </script>
+    <!-- Mobile Bottom Tab Dropdown for Marks -->
+    <div id="mobile-marks-dropdown" class="mobile-marks-dropdown-tray d-none">
+        <a href="javascript:void(0)" class="mobile-marks-dropdown-item" onclick="selectMobileMarksSection('internal-marks-sec')">
+            <i class="fas fa-pen-square"></i>
+            <span>Internal Marks</span>
+        </a>
+        <a href="javascript:void(0)" class="mobile-marks-dropdown-item" onclick="selectMobileMarksSection('semester-marks-sec')">
+            <i class="fas fa-graduation-cap"></i>
+            <span>Semester Marks</span>
+        </a>
+        <a href="javascript:void(0)" class="mobile-marks-dropdown-item" onclick="selectMobileMarksSection('lab-marks-sec')">
+            <i class="fas fa-flask"></i>
+            <span>Lab Marks</span>
+        </a>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav">
+        <a href="javascript:void(0)" class="bottom-nav-item active" onclick="document.querySelector('[data-section=\'dashboard-sec\']').click(); updateBottomActive(this); closeMobileMarksDropdown();">
+            <i class="fas fa-chart-line"></i>
+            <span>Home</span>
+        </a>
+        <a href="javascript:void(0)" class="bottom-nav-item" onclick="document.querySelector('[data-section=\'attendance-sec\']').click(); updateBottomActive(this); closeMobileMarksDropdown();">
+            <i class="fas fa-calendar-check"></i>
+            <span>Attendance</span>
+        </a>
+        <a href="javascript:void(0)" class="bottom-nav-item" id="bottom-nav-marks-btn" onclick="toggleMobileMarksDropdown(this)">
+            <i class="fas fa-edit"></i>
+            <span>Marks</span>
+        </a>
+        <a href="javascript:void(0)" class="bottom-nav-item" id="bottom-nav-more-btn" onclick="toggleMobileSidebar(); closeMobileMarksDropdown();">
+            <i class="fas fa-bars"></i>
+            <span>More</span>
+        </a>
+    </nav>
+
+    <script>
+        async function changeTimetableSemester(sem) {
+            window.studentTimetableSemester = sem;
+            await renderStudentDashboard();
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById("sidebar");
+            if (sidebar) {
+                sidebar.classList.toggle("active");
+            }
+        }
+
+        function updateBottomActive(el) {
+            document.querySelectorAll('.bottom-nav-item').forEach(item => item.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        // Toggle collapsible submenus in Sidebar
+        function toggleSidebarDropdown(el) {
+            const parent = el.closest('.menu-item-dropdown');
+            const submenu = parent.querySelector('.sidebar-submenu');
+            
+            if (parent.classList.contains('open')) {
+                parent.classList.remove('open');
+                submenu.classList.add('d-none');
+            } else {
+                parent.classList.add('open');
+                submenu.classList.remove('d-none');
+            }
+        }
+
+        // Toggle mobile bottom nav marks dropdown tray
+        function toggleMobileMarksDropdown(btn) {
+            const dropdown = document.getElementById('mobile-marks-dropdown');
+            if (!dropdown) return;
+            
+            if (dropdown.classList.contains('d-none')) {
+                dropdown.classList.remove('d-none');
+                updateBottomActive(btn);
+            } else {
+                dropdown.classList.add('d-none');
+            }
+        }
+
+        // Close mobile Marks dropdown
+        function closeMobileMarksDropdown() {
+            const dropdown = document.getElementById('mobile-marks-dropdown');
+            if (dropdown) dropdown.classList.add('d-none');
+        }
+
+        // Handle mobile Marks item clicks
+        function selectMobileMarksSection(sectionId) {
+            const matchedSidebarItem = document.querySelector(`.sidebar-menu li[data-section="${sectionId}"]`);
+            if (matchedSidebarItem) {
+                document.querySelectorAll(".sidebar-menu li").forEach(mi => mi.classList.remove("active"));
+                
+                const parentDropdown = matchedSidebarItem.closest('.menu-item-dropdown');
+                if (parentDropdown && !parentDropdown.classList.contains('open')) {
+                    parentDropdown.classList.add('open');
+                    const submenu = parentDropdown.querySelector('.sidebar-submenu');
+                    if (submenu) submenu.classList.remove('d-none');
+                }
+                
+                matchedSidebarItem.click();
+            }
+            closeMobileMarksDropdown();
+        }
+
+        // Close dropdown when tapping anywhere outside
+        document.addEventListener('click', function(e) {
+            const dropdown = document.getElementById('mobile-marks-dropdown');
+            const btn = document.getElementById('bottom-nav-marks-btn');
+            if (dropdown && !dropdown.classList.contains('d-none')) {
+                if (!dropdown.contains(e.target) && !btn.contains(e.target)) {
+                    dropdown.classList.add('d-none');
+                }
+            }
+        });
+
+
+        // Handle physical Android back button
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+            const { App } = window.Capacitor.Plugins;
+            let lastBackPress = 0;
+
+            App.addListener('backButton', () => {
+                const activeSection = document.querySelector('.dashboard-section:not(.d-none)');
+                
+                if (activeSection && activeSection.id !== 'dashboard-sec') {
+                    // Go back to Home dashboard overview section
+                    const homeSidebarItem = document.querySelector('[data-section="dashboard-sec"]');
+                    if (homeSidebarItem) {
+                        homeSidebarItem.click();
+                    } else {
+                        // fallback if click fails
+                        document.querySelectorAll('.dashboard-section').forEach(sec => {
+                            sec.classList.add('d-none');
+                            sec.classList.remove('active-section');
+                        });
+                        const homeSec = document.getElementById('dashboard-sec');
+                        if (homeSec) {
+                            homeSec.classList.remove('d-none');
+                            homeSec.classList.add('active-section');
+                        }
+                    }
+                } else {
+                    // Already on dashboard overview home section. Ask to exit.
+                    const now = Date.now();
+                    if (now - lastBackPress < 2000) {
+                        App.exitApp();
+                    } else {
+                        lastBackPress = now;
+                        if (typeof showToast === 'function') {
+                            showToast("Press back again to exit", "info");
+                        } else {
+                            const toast = document.createElement("div");
+                            toast.style.position = "fixed";
+                            toast.style.bottom = "80px";
+                            toast.style.left = "50%";
+                            toast.style.transform = "translateX(-50%)";
+                            toast.style.background = "rgba(0, 0, 0, 0.75)";
+                            toast.style.color = "#fff";
+                            toast.style.padding = "8px 16px";
+                            toast.style.borderRadius = "20px";
+                            toast.style.fontSize = "14px";
+                            toast.style.zIndex = "9999";
+                            toast.style.backdropFilter = "blur(4px)";
+                            toast.innerText = "Press back again to exit";
+                            document.body.appendChild(toast);
+                            setTimeout(() => toast.remove(), 2000);
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

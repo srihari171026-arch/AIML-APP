@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Student Profile - NRI Institute of Technology ERP</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom Style System -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        @media print {
+            .sidebar, .top-header, footer, .back-btn-container, .print-btn-no-print {
+                display: none !important;
+            }
+            .main-content {
+                margin-left: 0 !important;
+                padding: 0 !important;
+            }
+            .glass-panel {
+                border: none !important;
+                box-shadow: none !important;
+                background: white !important;
+                color: black !important;
+            }
+            body {
+                background: white !important;
+                color: black !important;
+            }
+        }
+    </style>
+<body>
+
+    <div class="app-wrapper">
+        <!-- ==========================================================================
+             SIDEBAR NAVIGATION
+             ========================================================================== -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <!-- SVG Logo -->
+                <svg width="35" height="35" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="44" stroke="#0d6efd" stroke-width="6"/>
+                    <circle cx="50" cy="50" r="28" stroke="#0dcaf0" stroke-width="4" stroke-dasharray="6 4"/>
+                    <circle cx="50" cy="50" r="12" fill="#0d6efd"/>
+                </svg>
+                <div>
+                    <h6 class="fw-bold mb-0 text-primary">NRI Portal</h6>
+                    <small class="text-secondary" style="font-size: 0.75rem;">AIML Department</small>
+                </div>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li class="menu-item">
+                    <a href="student-dashboard.html"><i class="fas fa-chart-line"></i><span>Dashboard</span></a>
+                </li>
+                <li class="menu-item active">
+                    <a href="student-profile.html"><i class="fas fa-user-circle"></i><span>My Profile</span></a>
+                </li>
+                <li class="menu-item">
+                    <a href="student-dashboard.html"><i class="fas fa-calendar-check"></i><span>Attendance</span></a>
+                </li>
+                <li class="menu-item">
+                    <a href="student-dashboard.html"><i class="fas fa-edit"></i><span>Internal Marks</span></a>
+                </li>
+                <li class="menu-item">
+                    <a href="student-dashboard.html"><i class="fas fa-graduation-cap"></i><span>Semester Marks</span></a>
+                </li>
+                <li class="menu-item">
+                    <a href="student-dashboard.html"><i class="fas fa-flask"></i><span>Lab Marks</span></a>
+                </li>
+                <li class="menu-item">
+                    <a href="student-dashboard.html"><i class="fas fa-book-open"></i><span>Syllabus</span></a>
+                </li>
+                <li class="menu-item">
+                    <a href="student-dashboard.html"><i class="fas fa-calendar-alt"></i><span>Academic Calendar</span></a>
+                </li>
+                <li class="menu-item">
+                    <a href="student-dashboard.html"><i class="fas fa-clock"></i><span>Class Timetable</span></a>
+                </li>
+                <li class="menu-item">
+                    <a href="student-dashboard.html"><i class="fas fa-tasks"></i><span>Assignments</span></a>
+                </li>
+                <li class="menu-item">
+                    <a href="student-dashboard.html"><i class="fas fa-file-pdf"></i><span>Class Notes</span></a>
+                </li>
+                <li class="menu-item">
+                    <a href="student-dashboard.html"><i class="fas fa-download"></i><span>Downloads</span></a>
+                </li>
+                <li class="menu-item">
+                    <a href="student-dashboard.html"><i class="fas fa-bell"></i><span>Notifications</span></a>
+                </li>
+                <li class="menu-item">
+                    <a href="student-dashboard.html"><i class="fas fa-cog"></i><span>Settings</span></a>
+                </li>
+                <li class="mt-4 border-top border-light pt-2">
+                    <a href="javascript:void(0)" onclick="logout()" class="text-danger"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- ==========================================================================
+             MAIN CONTENT WRAPPER
+             ========================================================================== -->
+        <main class="main-content">
+            
+            <!-- TOP NAVBAR -->
+            <header class="top-header">
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Hamburger menu toggle is removed from top and placed in the bottom navigation on mobile -->
+                    <!-- Read-Only Tag -->
+                    <span class="read-only-badge">
+                        <i class="fas fa-lock"></i> Read-Only Profile
+                    </span>
+                    <span class="db-status-badge" id="db-status-indicator">
+                        <span class="db-status-dot"></span>
+                        <span class="db-status-text">Connecting...</span>
+                    </span>
+                </div>
+
+                <div class="header-actions">
+                    <!-- Dark/Light Theme Button -->
+                    <button class="btn-icon theme-toggle-btn" title="Toggle Theme">
+                        <i class="fas fa-moon"></i>
+                    </button>
+
+                    <!-- User Profile Dropdown -->
+                    <div class="dropdown">
+                        <div class="user-profile-dropdown" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="" alt="User" id="headerUserAvatar" class="user-avatar">
+                            <span class="fw-semibold text-secondary d-none d-lg-inline" id="headerUserName">Loading...</span>
+                            <i class="fas fa-chevron-down text-muted small"></i>
+                        </div>
+                        <ul class="dropdown-menu dropdown-menu-end glass-panel p-2 mt-2" aria-labelledby="profileDropdown">
+                            <li><a class="dropdown-item rounded active" href="student-profile.html"><i class="fas fa-user-circle me-2"></i>My Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger rounded" href="javascript:void(0)" onclick="logout()"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Back navigation block -->
+            <div class="back-btn-container mb-4">
+                <a href="student-dashboard.html" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-2">
+                    <i class="fas fa-arrow-left"></i> <span>Back to Dashboard</span>
+                </a>
+            </div>
+
+            <!-- PROFILE MAIN CARD -->
+            <div class="glass-panel p-4 p-md-5 mb-4">
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-4 mb-4 flex-wrap gap-3">
+                    <div>
+                        <h3 class="fw-bold text-primary mb-1">Student Enrollment Profile</h3>
+                        <p class="text-secondary small mb-0">Official academic registration details of the candidate.</p>
+                    </div>
+                    <button class="btn btn-primary print-btn-no-print d-flex align-items-center gap-2" onclick="window.print()">
+                        <i class="fas fa-print"></i> <span>Print Profile / Save PDF</span>
+                    </button>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Profile Avatar Card -->
+                    <div class="col-12 col-lg-3 text-center border-end-lg">
+                        <div class="profile-img-container">
+                            <img src="" alt="Student Profile Photo" id="studentProfileImg" class="profile-img-large">
+                            <div class="profile-edit-btn" title="Information is locked by College Administrator" onclick="showToast('Profile editing is locked for security. Contact Admin.', 'error')">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold text-primary mb-1" id="profileName">--</h5>
+                        <code class="text-secondary d-block mb-3" id="profileRoll">--</code>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill small">
+                            <i class="fas fa-check-circle me-1"></i>Active Student
+                        </span>
+                        
+                        <div class="mt-4 p-3 border rounded text-start bg-light-50" style="background: rgba(13,110,253,0.03);">
+                            <small class="text-muted d-block">Overall Attendance</small>
+                            <h4 class="fw-bold text-primary mb-0" id="profileAttendance">-- %</h4>
+                        </div>
+                    </div>
+
+                    <!-- Academic and General Info Grid -->
+                    <div class="col-12 col-lg-9">
+                        <h5 class="fw-bold text-primary mb-3 border-bottom pb-2"><i class="fas fa-university me-2"></i>Academic Enrollment Data</h5>
+                        
+                        <div class="row g-3 mb-4">
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <small class="text-muted">Branch Name</small>
+                                <div class="fw-semibold" id="val-branch">--</div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <small class="text-muted">Current Year</small>
+                                <div class="fw-semibold" id="val-year">--</div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <small class="text-muted">Current Semester</small>
+                                <div class="fw-semibold" id="val-semester">--</div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <small class="text-muted">Section</small>
+                                <div class="fw-semibold" id="val-section">--</div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <small class="text-muted">Admission ID</small>
+                                <div class="fw-semibold" id="val-admissionNum">--</div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <small class="text-muted">Admission Category</small>
+                                <div class="fw-semibold" id="val-category">--</div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <small class="text-muted">Scholarship Details</small>
+                                <div class="fw-semibold" id="val-scholarship">--</div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <small class="text-muted">Transport / Bus Route</small>
+                                <div class="fw-semibold" id="val-busRoute">--</div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <small class="text-muted">Hosteller/Day Scholar</small>
+                                <div class="fw-semibold" id="val-hostel">--</div>
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold text-primary mb-3 border-bottom pb-2"><i class="fas fa-user me-2"></i>Personal Credentials</h5>
+                        
+                        <div class="row g-3 mb-4">
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <small class="text-muted">Father's Name</small>
+                                <div class="fw-semibold" id="val-fatherName">--</div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <small class="text-muted">Mother's Name</small>
+                                <div class="fw-semibold" id="val-motherName">--</div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <small class="text-muted">Date of Birth</small>
+                                <div class="fw-semibold" id="val-dob">--</div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <small class="text-muted">Gender</small>
+                                <div class="fw-semibold" id="val-gender">--</div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <small class="text-muted">Blood Group</small>
+                                <div class="fw-semibold" id="val-bloodGroup">--</div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <small class="text-muted">Aadhar Card Number</small>
+                                <div class="fw-semibold" id="val-aadhar">--</div>
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold text-primary mb-3 border-bottom pb-2"><i class="fas fa-address-book me-2"></i>Contact Details</h5>
+                        
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <small class="text-muted">Mobile Number</small>
+                                <div class="fw-semibold text-primary" id="val-mobile">--</div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <small class="text-muted">Email Address</small>
+                                <div class="fw-semibold text-primary text-truncate" id="val-email">--</div>
+                            </div>
+                            <div class="col-12 col-md-12 col-lg-8">
+                                <small class="text-muted">Permanent Address</small>
+                                <div class="fw-semibold" id="val-address">--</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ERP Page Footer -->
+            <footer>
+                <p class="mb-0">© 2026 NRI Institute of Technology | AIML Department ERP Portal</p>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Common Core Logic -->
+    <script src="script.js?v=16"></script>
+    <!-- Local Page Logic -->
+    <script>
+        // Check Student Role Access
+        const session = checkAccess("student");
+
+        document.addEventListener("DOMContentLoaded", () => {
+            if (!session) return;
+            initTheme();
+            initNavigation();
+            
+            // Populate profile records
+            renderFullProfile();
+        });
+
+        async function renderFullProfile() {
+            const stud = await db_getStudent(session.id);
+            if (!stud) return;
+
+            // Header/Main Card Details
+            document.getElementById("profileName").textContent = stud.name;
+            document.getElementById("profileRoll").textContent = stud.rollNumber;
+            document.getElementById("studentProfileImg").src = stud.photo;
+            document.getElementById("profileAttendance").textContent = stud.attendance + " %";
+
+            // Academic fields
+            document.getElementById("val-branch").textContent = stud.branch;
+            document.getElementById("val-year").textContent = stud.year;
+            document.getElementById("val-semester").textContent = stud.semester;
+            document.getElementById("val-section").textContent = stud.section;
+            document.getElementById("val-admissionNum").textContent = stud.admissionNum;
+            document.getElementById("val-category").textContent = stud.category;
+            document.getElementById("val-scholarship").textContent = stud.scholarship;
+            document.getElementById("val-busRoute").textContent = stud.busRoute;
+            document.getElementById("val-hostel").textContent = stud.hostellerDayScholar;
+
+            // Personal fields
+            document.getElementById("val-fatherName").textContent = stud.fatherName;
+            document.getElementById("val-motherName").textContent = stud.motherName;
+            document.getElementById("val-dob").textContent = stud.dob;
+            document.getElementById("val-gender").textContent = stud.gender;
+            document.getElementById("val-bloodGroup").textContent = stud.bloodGroup;
+            document.getElementById("val-aadhar").textContent = stud.aadhar;
+
+            // Contacts
+            document.getElementById("val-mobile").textContent = stud.mobile;
+            document.getElementById("val-email").textContent = stud.email;
+            document.getElementById("val-address").textContent = stud.address;
+        }
+
+        // Handle physical Android back button
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+            const { App } = window.Capacitor.Plugins;
+            App.addListener('backButton', () => {
+                window.location.href = "student-dashboard.html";
+            });
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById("sidebar");
+            if (sidebar) {
+                sidebar.classList.toggle("active");
+            }
+        }
+    </script>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav">
+        <a href="student-dashboard.html" class="bottom-nav-item">
+            <i class="fas fa-chart-line"></i>
+            <span>Home</span>
+        </a>
+        <a href="student-dashboard.html" class="bottom-nav-item">
+            <i class="fas fa-calendar-check"></i>
+            <span>Attendance</span>
+        </a>
+        <a href="student-dashboard.html" class="bottom-nav-item">
+            <i class="fas fa-edit"></i>
+            <span>Marks</span>
+        </a>
+        <a href="javascript:void(0)" class="bottom-nav-item active" id="bottom-nav-more-btn" onclick="toggleMobileSidebar();">
+            <i class="fas fa-bars"></i>
+            <span>More</span>
+        </a>
+    </nav>
+</body>
+</html>
